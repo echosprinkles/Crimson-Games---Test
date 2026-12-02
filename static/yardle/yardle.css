@@ -3,13 +3,14 @@
  * the shared layout or the other games.
  *
  * Colors are CSS variables: change the theme here only.
- * Tiles keep the usual green / gold / gray meaning so they match the
- * 🟩🟨⬛ share grid. Crimson is used for the header, buttons, borders and modal.
+ * Tiles: crimson = right letter, right spot; gold = in the word, wrong spot;
+ * gray = not in the word. Crimson is also used for the header, buttons and modal.
+ * (The server still calls the colors "green"/"yellow"/"gray"; only the look changes here.)
  */
 .yardle {
     --yardle-crimson: #a51c30;      /* Harvard crimson */
     --yardle-crimson-dark: #7a1424;
-    --yardle-correct: #3d7a4a;      /* green: right letter, right spot */
+    --yardle-correct: var(--yardle-crimson); /* crimson: right letter, right spot */
     --yardle-present: #c9a227;      /* gold: in the word, wrong spot */
     --yardle-absent: #5f5a5b;       /* warm gray: not in the word */
     --yardle-ink: #1e1e1e;
