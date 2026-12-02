@@ -184,7 +184,6 @@
             state.guesses = data.guesses;
             state.status = data.status;
             state.answer = data.answer;
-            $("yardle-puzzle").textContent = `#${data.puzzle}`;
             data.guesses.forEach((g, r) => paintRow(r, g.word, g.colors));
             if (state.status !== "playing") setTimeout(showModal, 500);
         } catch (err) {

@@ -46,7 +46,16 @@
     letter-spacing: 0.05em;
     color: var(--yardle-crimson);
 }
-.yardle-puzzle { font-size: 1rem; font-weight: 600; color: var(--yardle-absent); }
+/* Subtitle right under the crimson line: small, muted, lighter than the title.
+   The negative top margin cancels most of the .yardle flex gap so it sits close to the line. */
+.yardle-subtitle {
+    margin: -0.4rem 0 0;
+    padding: 0 0.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--yardle-absent);
+}
 .yardle-link-btn {
     position: absolute;
     right: 0;
