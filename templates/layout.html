@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- PLACEHOLDER layout.html: replace with the shared Crimson Games layout.
+     Yardle only needs a "title" block and a "main" block. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crimson Games: {% block title %}{% endblock %}</title>
+    <style>
+        body { margin: 0; background: #fff; }
+        nav { background: #a51c30; color: #fff; padding: 0.6rem 1rem; font: 700 1.1rem system-ui, sans-serif; }
+        nav a { color: #fff; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <nav><a href="/">Crimson Games</a></nav>
+    <main>{% block main %}{% endblock %}</main>
+</body>
+</html>
