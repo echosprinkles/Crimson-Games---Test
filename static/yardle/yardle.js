@@ -142,7 +142,7 @@
 
     /**
      * The share text, e.g.
-     *   Yardle 42 4/6
+     *   Yardle 4/6
      *
      *   ⬛🟨⬛⬛⬛
      *   ...
@@ -153,7 +153,7 @@
         const grid = state.guesses
             .map((g) => g.colors.map((color) => EMOJI[color]).join(""))
             .join("\n");
-        return `Yardle ${state.puzzle} ${score}/${state.maxGuesses}\n\n${grid}`;
+        return `Yardle ${score}/${state.maxGuesses}\n\n${grid}`;
     }
 
     async function share() {
