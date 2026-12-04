@@ -224,3 +224,11 @@ __marimo__/
 # Crimson Games
 *.db
 flask_session/
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# macOS / editors
+.DS_Store
