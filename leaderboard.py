@@ -24,7 +24,8 @@ SCORING = {
     "yardle": "CASE WHEN result = 'win' THEN 7 - num_guesses ELSE 0 END",
     # Placeholders until these games exist: 1 point per win. Owners, change these!
     "crimnections": "CASE WHEN result = 'win' THEN 1 ELSE 0 END",
-    "fakenews": "CASE WHEN result = 'win' THEN 1 ELSE 0 END",
+    # Fake News Crimson: 1 point per headline spotted (0-5), first game each day.
+    "fakenews": "COALESCE(score, 0)",
     "crillion": "CASE WHEN result = 'win' THEN 1 ELSE 0 END",
 }
 
@@ -35,7 +36,7 @@ BOARDS = [
     {"key": "crimnections", "name": "Crimnections", "crest": "crimnectionslogo.png", "tint": "#ece8fb",
      "rule": "1 point per win"},
     {"key": "fakenews", "name": "Fake News Crimson", "crest": "fakenewslogo.png", "tint": "#fbe9e6",
-     "rule": "1 point per win"},
+     "rule": "1 point per real headline spotted (first game each day)"},
     {"key": "crillion", "name": "Crillion", "crest": "crillionlogo.png", "tint": "#fbf2d9",
      "rule": "1 point per win"},
 ]

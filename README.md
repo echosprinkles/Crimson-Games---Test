@@ -28,3 +28,23 @@ flask run                        # then open http://127.0.0.1:5000/crillion/
 - `data/crillion_prompts.json`: 76 prompts; lists marked `"needs_review": true` still need a human check
 - `templates/crillion/`, `static/crillion/`: page, styles, front-end JS
 - Re-run `python seed_crillion.py` after editing the JSON (players' responses are kept)
+
+## Fake News Crimson (real headline or fake?)
+
+```bash
+pip install -r requirements.txt   # adds `requests`
+python crimson_scraper.py --backfill   # optional first fill (~150 headlines); the app also does this by itself
+flask run                              # then open http://127.0.0.1:5020/fakenews/
+```
+
+- 5 rounds. Each shows a real headline from thecrimson.com next to a fake one; pick the real one.
+  After each pick you see if you were right, plus the real article's photo; if you were right, a button links to the article.
+- `crimson_scraper.py`: reads the homepage and section pages, then each new article's `<meta>` tags (title, photo, summary)
+  into `fakenews_articles`. While the app runs, a background thread checks the site every `FAKENEWS_POLL_MINUTES`
+  (default 10; `0` turns it off) and adds new articles whenever the site changes. `python crimson_scraper.py --watch` does the same on its own.
+- Each card shows its section (News, Opinion, Arts, Sports, Magazine), read from the article's `articleSection` data.
+  Real headlines are paired with a fake from the same section, so the label never gives the answer away.
+  `python crimson_scraper.py --sections` fills in sections for older saved articles (the watcher also does this gradually).
+- `data/fakenews_fakes.json`: the made-up headlines, grouped by section (no real people named). Add more any time; they load at startup.
+- `fakenews.py`: Blueprint (`/fakenews/`, `/fakenews/state`, `/fakenews/new`, `/fakenews/answer`). Which side is real stays
+  on the server until the round is answered. A logged-in player's first game each day goes on the leaderboard (score 0-5).

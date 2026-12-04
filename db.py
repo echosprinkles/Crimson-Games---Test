@@ -6,7 +6,7 @@ import sqlite3
 from flask import current_app
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SCHEMA_FILES = ["schema_users.sql", "schema_yardle.sql"]
+SCHEMA_FILES = ["schema_users.sql", "schema_yardle.sql", "schema_fakenews.sql"]
 
 
 def get_db():
@@ -27,3 +27,6 @@ def init_db(app):
         for name in SCHEMA_FILES:
             with open(os.path.join(BASE_DIR, name), encoding="utf-8") as f:
                 db.executescript(f.read())
+        # Databases made before plays.score existed: add it (Crillion and Fake News Crimson use it).
+        if "score" not in {row[1] for row in db.execute("PRAGMA table_info(plays)")}:
+            db.execute("ALTER TABLE plays ADD COLUMN score INTEGER")

@@ -1,0 +1,169 @@
+{% extends "layout.html" %}
+
+{% block title %}Fake News Crimson{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='fakenews/fakenews.css') }}">
+{% endblock %}
+
+{% block main %}
+{#
+  No headlines in this page: fakenews.js asks /fakenews/new for a game. Which
+  headline is real is only sent back after each round is answered.
+#}
+<div class="fakenews" id="fakenews" data-rounds="{{ rounds }}">
+<article class="fn-sheet">
+
+  {# ================= Masthead ================= #}
+  <header class="fn-masthead">
+    <div class="fn-dateline">
+      <span>Vol. {{ volume }}</span>
+      <span class="fn-dateline-mid">Cambridge, Massachusetts · {{ date_line }}</span>
+      <span>{{ rounds }} Rounds · Free</span>
+    </div>
+    <h1 class="fn-title"><span class="fn-title-fake">Fake News</span> Crimson</h1>
+    <p class="fn-motto">“All the News That’s Fit to Fake” · One Headline Is Real · One Is Not</p>
+
+    <div class="fn-ticker" aria-hidden="true">
+      <span class="fn-ticker-label">Breaking</span>
+      <div class="fn-ticker-window">
+        <div class="fn-ticker-track">
+          {% for _ in range(2) %}
+          <span>{{ article_count }} real Crimson headlines on file</span>
+          <span>{{ fake_count }} fakes hiding among them</span>
+          <span>Newsroom checks thecrimson.com every few minutes</span>
+          <span>Can you out-edit the editors?</span>
+          <span>Trust nothing · Verify everything</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <nav class="fn-progress" aria-label="Rounds">
+      <ol class="fn-dots" id="fn-dots">
+        {% for i in range(rounds) %}<li class="fn-dot"><span>{{ loop.index }}</span></li>{% endfor %}
+      </ol>
+      <p class="fn-score">Score <strong id="fn-score">0</strong><span>/{{ rounds }}</span></p>
+    </nav>
+  </header>
+
+  {# ================= Front page: how to play ================= #}
+  <section class="fn-screen fn-front" id="fn-start" hidden>
+    <div class="fn-lead">
+      <p class="fn-kicker">Exclusive · Today’s Edition</p>
+      <h2 class="fn-lead-head">One of These Headlines Is a Lie. Can You Find the Truth?</h2>
+      <p class="fn-dek">Real stories from <em>The Harvard Crimson</em> have been mixed with convincing fakes.
+        Five rounds. Two headlines each. Only one ever ran.</p>
+      <button type="button" class="fn-btn fn-btn-big" id="fn-start-btn">Start Reading <span aria-hidden="true">→</span></button>
+      <p class="fn-hint">Tip: press <kbd>A</kbd> or <kbd>B</kbd> to pick, <kbd>Enter</kbd> for the next round.</p>
+    </div>
+
+    <div class="fn-columns">
+      <section class="fn-story">
+        <p class="fn-story-num">01</p>
+        <h3>Read Both Headlines</h3>
+        <p class="fn-dropcap">Each round puts two headlines side by side. One was published by The Crimson; the other was
+          written to fool you. Each is labeled with its section (News, Opinion, Arts, Sports, Magazine),
+          and both headlines in a round usually share one. Check the details: names, numbers, tone.</p>
+      </section>
+      <section class="fn-story">
+        <p class="fn-story-num">02</p>
+        <h3>Pick the Real One</h3>
+        <p class="fn-dropcap">Click the headline you believe ran in print. We’ll stamp each one
+          <span class="fn-mini-stamp real">Real</span> or <span class="fn-mini-stamp fake">Fake</span> and show you the
+          story’s photo.</p>
+      </section>
+      <section class="fn-story">
+        <p class="fn-story-num">03</p>
+        <h3>Read the Real Story</h3>
+        <p class="fn-dropcap">Right or wrong, every round links to the real article on thecrimson.com. Score all
+          {{ rounds }} and you’re Editor-in-Chief material.</p>
+      </section>
+    </div>
+
+    <aside class="fn-ranks">
+      <h3>The Masthead</h3>
+      <ol>
+        <li><span>5</span> Editor-in-Chief</li>
+        <li><span>4</span> Managing Editor</li>
+        <li><span>3</span> Staff Writer</li>
+        <li><span>2</span> Comp</li>
+        <li><span>0–1</span> Reader of Tabloids</li>
+      </ol>
+      {% if not g.user %}
+      <p><a href="/login?next={{ request.path|urlencode }}">Log in</a> to put your first game each day on the leaderboard.</p>
+      {% else %}
+      <p>Your first game each day counts toward the leaderboard.</p>
+      {% endif %}
+    </aside>
+  </section>
+
+  {# ================= A round ================= #}
+  <section class="fn-screen fn-play" id="fn-play" hidden>
+    <div class="fn-round-head">
+      <p class="fn-kicker" id="fn-round"></p>
+      <h2 class="fn-question">Which headline actually ran in The Crimson?</h2>
+    </div>
+
+    <div class="fn-choices">
+      <button type="button" class="fn-choice" data-choice="0">
+        <span class="fn-choice-top"><span class="fn-letter">A</span><span class="fn-section" id="fn-s0"></span></span>
+        <span class="fn-headline" id="fn-h0"></span>
+        <span class="fn-pick-hint">This one’s real →</span>
+        <span class="fn-stamp" aria-hidden="true"></span>
+      </button>
+      <div class="fn-vs" aria-hidden="true"><span>or</span></div>
+      <button type="button" class="fn-choice" data-choice="1">
+        <span class="fn-choice-top"><span class="fn-letter">B</span><span class="fn-section" id="fn-s1"></span></span>
+        <span class="fn-headline" id="fn-h1"></span>
+        <span class="fn-pick-hint">This one’s real →</span>
+        <span class="fn-stamp" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    {# Shown after answering #}
+    <div class="fn-reveal" id="fn-reveal" hidden>
+      <p class="fn-verdict" id="fn-verdict" role="status">
+        <span class="fn-verdict-tag" id="fn-verdict-tag"></span>
+        <span id="fn-verdict-text"></span>
+      </p>
+      <figure class="fn-article">
+        <div class="fn-photo"><img id="fn-image" alt="" referrerpolicy="no-referrer"></div>
+        <figcaption>
+          <span class="fn-kicker">The Real Story · <span id="fn-real-section"></span></span>
+          <strong class="fn-article-title" id="fn-real-title"></strong>
+          <span class="fn-article-desc" id="fn-desc"></span>
+          <span class="fn-date" id="fn-date"></span>
+          <span class="fn-actions">
+            <a class="fn-btn fn-btn-ghost" id="fn-read" target="_blank" rel="noopener">Read it on The Crimson <span aria-hidden="true">↗</span></a>
+            <button type="button" class="fn-btn" id="fn-next">Next round <span aria-hidden="true">→</span></button>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {# ================= Results ================= #}
+  <section class="fn-screen fn-results" id="fn-results" hidden>
+    <div class="fn-final-head">
+      <p class="fn-kicker">Final Edition · Extra! Extra!</p>
+      <h2 class="fn-final-rank" id="fn-final-rank"></h2>
+      <p class="fn-final"><span id="fn-final-score"></span><small>/{{ rounds }}</small></p>
+      <p class="fn-final-line" id="fn-final-line"></p>
+      <button type="button" class="fn-btn fn-btn-big" id="fn-again">Print Another Edition <span aria-hidden="true">↻</span></button>
+    </div>
+    <h3 class="fn-rule-head"><span>Today’s Real Stories</span></h3>
+    <ol class="fn-summary" id="fn-summary"></ol>
+  </section>
+
+  <p class="fn-error" id="fn-error" role="alert" hidden></p>
+  <p class="fn-credit">Real headlines and photos belong to
+    <a href="https://www.thecrimson.com/" target="_blank" rel="noopener">The Harvard Crimson</a>.
+    Fake ones are made up for this game.</p>
+</article>
+<div class="fn-confetti" id="fn-confetti" aria-hidden="true"></div>
+</div>
+
+<script src="{{ url_for('static', filename='fakenews/fakenews.js') }}"></script>
+{% endblock %}
