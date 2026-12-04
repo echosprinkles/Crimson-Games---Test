@@ -1,27 +1,39 @@
 <!DOCTYPE html>
 {#
-  Shared layout for every Crimson Games game page.
-  Pages fill the "title" and "main" blocks. Every page gets the animated
-  Charles River background (partials/background.html + css/background.css)
-  and the top bar with the logo, which links back to the homepage.
+  Shared layout for every Crimson Games page.
+
+  Blocks a page can fill or override:
+    title       page name, shown as "Crimson Games: <title>" (or override full_title)
+    head        extra <head> tags (fonts, stylesheets)
+    background  the animated scene behind the page. Default: the Charles River
+                (partials/background.html). The homepage swaps in its own.
+    header      the top bar. Default: the logo, linking to the homepage.
+    main        the page content
+    footer      optional footer
 #}
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Crimson Games: {% block title %}{% endblock %}</title>
+    <title>{% block full_title %}Crimson Games: {% block title %}{% endblock %}{% endblock %}</title>
+    {% block head %}{% endblock %}
+    {# After the page's own CSS on purpose: it makes body transparent so the fixed scene shows through. #}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/background.css') }}">
 </head>
 <body>
-    {% include "partials/background.html" %}
+    {% block background %}{% include "partials/background.html" %}{% endblock %}
 
+    {% block header %}
     <header class="cg-topbar">
         <a class="cg-brand" href="/">
             <img src="{{ url_for('static', filename='images/crimson-games-logo.png') }}"
                  alt="Crimson Games" width="128" height="50">
         </a>
     </header>
+    {% endblock %}
 
     <main class="cg-main">{% block main %}{% endblock %}</main>
+
+    {% block footer %}{% endblock %}
 </body>
 </html>

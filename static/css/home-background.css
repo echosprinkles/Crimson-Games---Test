@@ -1,0 +1,117 @@
+/*
+ * Homepage background (templates/partials/home_background.html).
+ * Only templates/index.html loads this file; Yardle and Crillion keep the river.
+ *
+ * Calm and low-contrast on purpose: warm ivory, a faint brick texture, and a
+ * few slow, faded logo tiles and leaves, so the cards and the logo stay the focus.
+ * Everything that moves animates only transform or opacity.
+ */
+
+/* Ivory canvas under everything, so overscroll never shows the river's sky color.
+   (:has() so it wins over background.css, which loads after this file.) */
+html:has(.cg-home-scene) { background: #f7f1e4; }
+
+/* The scene itself: replaces the river's sky gradient with warm ivory. */
+.cg-scene.cg-home-scene {
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 30%, #fbf7ee 0%, rgba(251, 247, 238, 0) 70%),
+        linear-gradient(180deg, #f8f3e7 0%, #f3ead8 100%);
+}
+
+/* Faint Harvard-brick texture: running-bond bricks with ivory mortar. */
+.cg-home-bricks {
+    position: absolute;
+    inset: 0;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cg stroke='%23f7f1e4' stroke-width='2'%3E%3Crect x='0' y='0' width='32' height='16' fill='%23a3452f'/%3E%3Crect x='32' y='0' width='32' height='16' fill='%23963f2b'/%3E%3Crect x='-16' y='16' width='32' height='16' fill='%239b4230'/%3E%3Crect x='16' y='16' width='32' height='16' fill='%23a84a33'/%3E%3Crect x='48' y='16' width='32' height='16' fill='%239b4230'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 64px 32px;
+}
+
+/* ---------- Floating logo tiles ---------- */
+/* Outer: rises from below the screen to above it, then loops. */
+.cg-ftile {
+    position: absolute;
+    top: 0;
+    opacity: var(--o, 0.2);
+    animation: cg-rise linear infinite;
+}
+@keyframes cg-rise {
+    from { transform: translateY(105vh); }
+    to   { transform: translateY(-20vh); }
+}
+/* Middle: a slow, gentle rock back and forth. */
+.cg-ftile-spin {
+    animation: cg-rock ease-in-out infinite alternate;
+}
+@keyframes cg-rock {
+    from { transform: rotate(-14deg); }
+    to   { transform: rotate(14deg); }
+}
+.cg-ftile-face { display: block; width: 100%; height: auto; }
+
+/* Some tiles flip like a Yardle tile now and then. The second color is swapped
+   in while the tile is edge-on (at 90deg), so the change can't be seen. */
+.cg-ftile-flip {
+    animation: cg-tile-flip 16s ease-in-out infinite;
+}
+@keyframes cg-tile-flip {
+    0%, 44%   { transform: rotateX(0deg); }
+    47%       { transform: rotateX(90deg); }
+    50%, 94%  { transform: rotateX(0deg); }
+    97%       { transform: rotateX(90deg); }
+    100%      { transform: rotateX(0deg); }
+}
+.cg-ftile-alt {
+    opacity: 0;
+    animation: cg-tile-swap 16s step-end infinite;
+}
+@keyframes cg-tile-swap {
+    0%   { opacity: 0; }
+    47%  { opacity: 1; }   /* swap at the first edge-on moment */
+    97%  { opacity: 0; }   /* and back at the second */
+}
+
+/* ---------- Leaves: fewer and slower than on the river ---------- */
+.cg-home-scene .cg-leaf svg { opacity: 0.6; }
+.cg-home-scene .cg-leaf-1 { animation-duration: 38s; animation-delay: 3s; }
+.cg-home-scene .cg-leaf-2 { animation-duration: 46s; animation-delay: 17s; }
+.cg-home-scene .cg-leaf-3 { animation-duration: 42s; animation-delay: 29s; }
+.cg-home-scene .cg-leaf-4 { animation-duration: 50s; animation-delay: 9s; }
+
+/* ---------- Ivy in the bottom corners ---------- */
+.cg-ivy {
+    position: absolute;
+    bottom: -6px;
+    width: clamp(100px, 15vw, 190px);
+    opacity: 0.38;
+}
+.cg-ivy-left  { left: -6px; }
+.cg-ivy-right { right: -6px; transform: scaleX(-1); }   /* mirrored copy */
+.cg-ivy-sway {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-box: fill-box;
+    transform-origin: 0% 100%;           /* sways from the corner it grows out of */
+    animation: cg-ivy-sway 9s ease-in-out infinite alternate;
+}
+.cg-ivy-right .cg-ivy-sway { animation-delay: -4s; }
+@keyframes cg-ivy-sway {
+    from { transform: rotate(-1.6deg); }
+    to   { transform: rotate(1.6deg); }
+}
+
+/* ---------- Page sections over the background ---------- */
+/* The games section was solid white; a soft translucent ivory keeps the cards
+   crisp while the background stays visible (and very faint) around them. */
+.daily {
+    background: rgba(255, 253, 248, 0.72);
+    border-top-color: rgba(228, 225, 219, 0.7);
+}
+
+/* ---------- Reduced motion ---------- */
+/* background.css already stops every animation inside .cg-scene and hides the
+   leaves; the tiles just rest at fixed spots on the screen instead of off-screen. */
+@media (prefers-reduced-motion: reduce) {
+    .cg-ftile { transform: translateY(var(--rest, 50vh)); }
+}

@@ -1,18 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crimson Games</title>
+{% extends "layout.html" %}
+
+{% block full_title %}Crimson Games{% endblock %}
+
+{% block head %}
   <link rel="icon" href="{{ url_for('static', filename='crests/crimson_games_logo.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/background.css') }}">
-</head>
-<body>
-  {% include "partials/background.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home-background.css') }}">
+{% endblock %}
+
+{# The homepage gets its own calm background instead of the river (Yardle and Crillion keep the river). #}
+{% block background %}{% include "partials/home_background.html" %}{% endblock %}
+
+{% block header %}
   <header class="topbar">
     <a class="brand" href="/" aria-label="Crimson Games home">
       <img src="{{ url_for('static', filename='images/crimson-games-logo.png') }}" alt="Crimson Games">
@@ -24,8 +26,9 @@
       <a href="#" class="login">Log In</a>
     </nav>
   </header>
+{% endblock %}
 
-  <main class="cg-main">
+{% block main %}
     <section class="hero">
       <div class="tiles" aria-hidden="true">
         {% for h in houses %}
@@ -66,12 +69,12 @@
         {% endfor %}
       </div>
     </section>
-  </main>
+{% endblock %}
 
+{% block footer %}
   <footer id="about">
     <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
     <p>A fan project inspired by Harvard traditions. Not affiliated with
     Harvard University or The Harvard Crimson.</p>
   </footer>
-</body>
-</html>
+{% endblock %}

@@ -1,0 +1,84 @@
+{#
+  Homepage background: calm and on-brand with the Crimson Games logo.
+  Used only by templates/index.html (through layout.html's "background" block);
+  Yardle and Crillion keep the Charles River scene. Styles: static/css/home-background.css.
+
+  Layers, back to front: warm ivory base, faint brick texture, floating logo
+  tiles (crimson / gold / white rounded squares with soft dark outlines, some
+  with serif letters, a few flipping like Yardle tiles), drifting leaves, and
+  ivy in the bottom corners. Original inline SVG and CSS only; all motion is
+  transform/opacity and stops for prefers-reduced-motion.
+
+  The root also has the class cg-scene so it shares the base scene rules in
+  background.css (fixed, full screen, behind everything, reduced motion).
+#}
+<div class="cg-scene cg-home-scene" aria-hidden="true">
+    <div class="cg-home-bricks"></div>
+
+    {#
+      Floating tiles: (left %, size px, color, letter, rise seconds, delay, opacity, resting spot vh, flips?)
+      Long, varied durations and negative delays so they're spread out from the first frame.
+    #}
+    {% set fill = {"crimson": "#a51c30", "gold": "#e0b341", "white": "#fffdf8"} %}
+    {% set flip_to = {"crimson": "#e0b341", "gold": "#fffdf8", "white": "#a51c30"} %}
+    {% for t in [(4, 46, "crimson", "", 62, 5, 0.20, 22, true), (13, 30, "gold", "G", 48, 30, 0.26, 70, false),
+                 (21, 64, "white", "", 75, 50, 0.34, 42, false), (30, 38, "crimson", "A", 55, 12, 0.18, 86, false),
+                 (38, 26, "gold", "", 44, 36, 0.24, 14, true), (47, 54, "white", "M", 70, 22, 0.32, 62, false),
+                 (56, 34, "crimson", "", 52, 44, 0.18, 30, false), (63, 70, "gold", "", 80, 8, 0.16, 78, true),
+                 (71, 28, "white", "E", 46, 26, 0.34, 50, false), (79, 50, "crimson", "S", 66, 58, 0.20, 8, false),
+                 (87, 36, "gold", "", 58, 16, 0.24, 90, true), (94, 58, "white", "", 72, 40, 0.30, 36, false),
+                 (52, 24, "gold", "", 40, 6, 0.22, 94, false)] %}
+    <div class="cg-ftile" style="left: {{ t[0] }}%; width: {{ t[1] }}px; --o: {{ t[6] }}; --rest: {{ t[7] }}vh;
+                                 animation-duration: {{ t[4] }}s; animation-delay: -{{ t[5] }}s">
+        <div class="cg-ftile-spin" style="animation-duration: {{ 9 + loop.index % 5 * 2 }}s; animation-delay: -{{ loop.index * 1.3 }}s">
+            <svg class="cg-ftile-face{% if t[8] %} cg-ftile-flip{% endif %}" viewBox="0 0 100 100"
+                 {% if t[8] %}style="animation-delay: -{{ loop.index * 2.7 }}s"{% endif %}>
+                <rect x="7" y="7" width="86" height="86" rx="18" fill="{{ fill[t[2]] }}"
+                      stroke="#2b2222" stroke-opacity="0.45" stroke-width="7"/>
+                {% if t[8] %}
+                {# second color, shown after the tile flips (swapped while it's edge-on) #}
+                <rect class="cg-ftile-alt" x="7" y="7" width="86" height="86" rx="18" fill="{{ flip_to[t[2]] }}"
+                      stroke="#2b2222" stroke-opacity="0.45" stroke-width="7" style="animation-delay: -{{ loop.index * 2.7 }}s"/>
+                {% endif %}
+                {% if t[3] %}
+                <text x="50" y="69" text-anchor="middle" font-family="'Libre Caslon Text', Georgia, serif"
+                      font-size="54" font-weight="700" fill="{{ '#fffdf8' if t[2] == 'crimson' else '#a51c30' }}">{{ t[3] }}</text>
+                {% endif %}
+            </svg>
+        </div>
+    </div>
+    {% endfor %}
+
+    {# A few autumn leaves (crimson and gold). They reuse the leaf animation in background.css. #}
+    {% for l in [("1", "18%", "#a51c30"), ("2", "46%", "#d9a63e"), ("3", "71%", "#b8452f"), ("4", "88%", "#e0b341")] %}
+    <div class="cg-leaf cg-leaf-{{ l[0] }}" style="left: {{ l[1] }}">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 2 C16 6 20 8 20 13 C20 18 15 21 12 22 C9 21 4 18 4 13 C4 8 8 6 12 2 Z" fill="{{ l[2] }}"/>
+            <line x1="12" y1="5" x2="12" y2="23" stroke="#6b3b1f" stroke-width="1"/>
+        </svg>
+    </div>
+    {% endfor %}
+
+    {# Ivy in the bottom corners, gently swaying. The right one is the left one mirrored. #}
+    {% for side in ["left", "right"] %}
+    <div class="cg-ivy cg-ivy-{{ side }}">
+        <svg class="cg-ivy-sway" viewBox="0 0 170 230">
+            <defs>
+                <path id="cgIvyLeaf-{{ side }}" d="M0 0 C-7 -3 -12 -11 -8 -17 C-5 -15 -2 -16 0 -23 C2 -16 5 -15 8 -17 C12 -11 7 -3 0 0 Z"/>
+            </defs>
+            <g fill="none" stroke="#5d7a4a" stroke-width="2.6" stroke-linecap="round">
+                <path d="M2 230 C18 186 8 150 36 118 S72 52 58 12"/>
+                <path d="M30 128 C60 118 96 128 124 104"/>
+                <path d="M14 182 C40 176 64 188 88 172"/>
+            </g>
+            <g fill="#6f8e58">
+                {% for leaf in [(10, 200, -20, 1.1), (22, 160, 30, 0.9), (34, 122, -35, 1.0), (50, 92, 25, 0.95), (62, 58, -15, 0.85),
+                                (58, 22, 10, 0.8), (60, 124, 70, 0.9), (92, 122, 95, 0.95), (122, 106, 60, 0.85),
+                                (40, 180, 80, 0.9), (70, 182, 100, 0.85), (88, 172, 60, 0.8)] %}
+                <use href="#cgIvyLeaf-{{ side }}" transform="translate({{ leaf[0] }} {{ leaf[1] }}) rotate({{ leaf[2] }}) scale({{ leaf[3] }})"/>
+                {% endfor %}
+            </g>
+        </svg>
+    </div>
+    {% endfor %}
+</div>
