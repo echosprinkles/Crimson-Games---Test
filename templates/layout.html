@@ -1,19 +1,53 @@
 <!DOCTYPE html>
-<!-- PLACEHOLDER layout.html: replace with the shared Crimson Games layout.
-     Yardle only needs a "title" block and a "main" block. -->
+{# Shared layout for every Crimson Games page. Pages fill in "title" and "main".
+   Header links are plain paths (not url_for) so a game's tests can render this
+   page with only that game's Blueprint loaded. #}
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Crimson Games: {% block title %}{% endblock %}</title>
-    <style>
-        body { margin: 0; background: #fff; }
-        nav { background: #a51c30; color: #fff; padding: 0.6rem 1rem; font: 700 1.1rem system-ui, sans-serif; }
-        nav a { color: #fff; text-decoration: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Crimson Games</title>
+  <link rel="icon" href="{{ url_for('static', filename='crests/crimson_games_logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <nav><a href="/">Crimson Games</a></nav>
-    <main>{% block main %}{% endblock %}</main>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Crimson Games home">
+      <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
+    </a>
+    <nav class="links">
+      <a href="/#games">Our Games</a>
+      <a href="/leaderboard">Leaderboard</a>
+      {% if g.user %}
+        <span class="who">Hi, {{ g.user.username }}</span>
+        <form action="/logout" method="post" class="inline">
+          <button type="submit" class="login">Log Out</button>
+        </form>
+      {% else %}
+        <a href="/login?next={{ request.path|urlencode }}" class="login">Log In</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes" role="status">
+      {% for category, msg in messages %}
+        <p class="flash {{ category }}">{{ msg }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block main %}{% endblock %}</main>
+
+  <footer>
+    <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
+    <p>A fan project inspired by Harvard traditions. Not affiliated with
+    Harvard University or The Harvard Crimson.</p>
+  </footer>
 </body>
 </html>

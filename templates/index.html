@@ -1,73 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crimson Games</title>
-  <link rel="icon" href="{{ url_for('static', filename='crests/crimson_games_logo.png') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Crimson Games home">
-      <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
+{% extends "layout.html" %}
+
+{% block title %}Daily Harvard Games{% endblock %}
+
+{% block main %}
+<section class="hero">
+  <div class="tiles" aria-hidden="true">
+    {% for h in houses %}
+    <div class="tile t{{ loop.index }}" style="--i: {{ loop.index }}">
+      <img src="{{ url_for('static', filename='crests/' ~ h ~ '.png') }}" alt="">
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="intro">
+    <h1>Games</h1>
+    <p class="lead">
+      Since the launch of The Crimson in 1842, Harvard has loved a good
+      puzzle. Crimson Games brings engaging word and logic games to the
+      Yard every day.
+    </p>
+  </div>
+</section>
+
+<section class="daily" id="games">
+  <div class="section-head">
+    <span class="eyebrow">New puzzles every day at midnight</span>
+    <h2>Our Daily Games</h2>
+  </div>
+
+  <div class="grid">
+    {% for game in games %}
+    <a class="game g{{ loop.index }}" href="{{ game.url }}">
+      <div class="icon">
+        <img src="{{ url_for('static', filename='crests/' ~ game.crest) }}" alt="">
+      </div>
+      <h3>{{ game.name }}</h3>
+      <p>{{ game.desc }}</p>
+      <span class="play">Play</span>
     </a>
-    <nav class="links">
-      <a href="#games">Our Games</a>
-      <a href="#about">About</a>
-      <a href="#">Leaderboard</a>
-      <a href="#" class="login">Log In</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="tiles" aria-hidden="true">
-        {% for h in houses %}
-        <div class="tile t{{ loop.index }}" style="--i: {{ loop.index }}">
-          <img src="{{ url_for('static', filename='crests/' ~ h ~ '.png') }}" alt="">
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="intro">
-        <h1>Games</h1>
-        <p class="lead">
-          Since the launch of The Crimson in 1842, Harvard has loved a good
-          puzzle. Crimson Games brings engaging word and logic games to the
-          Yard every day.
-        </p>
-      </div>
-    </section>
-
-    <section class="daily" id="games">
-      <div class="section-head">
-        <span class="eyebrow">New puzzles every day at midnight</span>
-        <h2>Our Daily Games</h2>
-      </div>
-
-      <div class="grid">
-        {% for game in games %}
-        <a class="game g{{ loop.index }}" href="{{ game.url }}">
-          <div class="icon">
-            <img src="{{ url_for('static', filename='crests/' ~ game.crest) }}" alt="">
-          </div>
-          <h3>{{ game.name }}</h3>
-          <p>{{ game.desc }}</p>
-          <span class="play">Play</span>
-        </a>
-        {% endfor %}
-      </div>
-    </section>
-  </main>
-
-  <footer id="about">
-    <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
-    <p>A fan project inspired by Harvard traditions. Not affiliated with
-    Harvard University or The Harvard Crimson.</p>
-  </footer>
-</body>
-</html>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
