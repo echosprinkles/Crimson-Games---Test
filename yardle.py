@@ -210,12 +210,16 @@ def score(guess, answer):
     return colors
 
 
-def validate_guess(raw, valid_words=None):
+def validate_guess(raw, valid_words=None, answer=None):
     """Check a guess sent by the browser.
 
     Returns (word, None) if it's fine, with the word uppercased and stripped,
     or (None, error_message) if not. Never trusts the client: the JavaScript
     checks too, but anyone can send any request.
+
+    `answer` (today's word) is always accepted, even if it's in neither list,
+    e.g. a word hand-picked into yardle_answers that isn't in answers.txt.
+    Otherwise that day's puzzle would be impossible to win.
     """
     valid_words = VALID_WORDS if valid_words is None else valid_words
     if not isinstance(raw, str):
@@ -223,7 +227,7 @@ def validate_guess(raw, valid_words=None):
     word = raw.strip().upper()
     if not WORD_PATTERN.match(word):
         return None, "Guess must be 5 letters"
-    if word not in valid_words:
+    if word not in valid_words and word != answer:
         return None, "Not in word list"
     return word, None
 
@@ -305,7 +309,9 @@ def guess():
             at midnight since the page loaded (then "stale": true).
     """
     day = today()  # read once, so the whole request is about the same day
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):   # missing, invalid, or e.g. a JSON list: treat as empty
+        data = {}
 
     # Midnight check: if the page is showing yesterday's puzzle, don't score a
     # guess against today's word; tell the browser to reload.
@@ -319,7 +325,7 @@ def guess():
     if game_status(guesses, answer) != "playing":
         return jsonify({"error": "Today's game is already over"}), 409
 
-    word, error = validate_guess(data.get("guess"))
+    word, error = validate_guess(data.get("guess"), answer=answer)
     if error:
         return jsonify({"error": error}), 400
 

@@ -79,6 +79,12 @@ def test_validate_rejects(raw, message):
     assert validate_guess(raw, WORDS) == (None, message)
 
 
+def test_todays_answer_always_accepted():
+    """A hand-picked answer that's in neither list must still be guessable, or nobody could win."""
+    assert validate_guess("sever", WORDS) == (None, "Not in word list")
+    assert validate_guess("sever", WORDS, answer="SEVER") == ("SEVER", None)
+
+
 def test_every_answer_is_a_valid_guess():
     """Answers that aren't English words (ELIOT, PFOHO) must still be guessable."""
     for answer in yardle.ANSWERS:
@@ -229,6 +235,18 @@ def test_state_restores_board(client):
     post(client, "HOUSE")
     state = client.get("/yardle/state").get_json()
     assert state["guesses"] == [{"word": "HOUSE", "colors": score("HOUSE", "ADAMS")}]
+
+
+def test_hand_picked_answer_outside_lists_is_winnable(client, monkeypatch):
+    monkeypatch.setattr(yardle, "get_answer", lambda day: "QZXJK")
+    body = post(client, "qzxjk").get_json()
+    assert body["status"] == "won"
+
+
+@pytest.mark.parametrize("payload", [["HOUSE"], "HOUSE", 5, None])
+def test_bad_json_body_is_a_400_not_a_crash(client, payload):
+    res = client.post("/yardle/guess", json=payload)
+    assert res.status_code == 400
 
 
 def test_stale_puzzle_is_refused(client):

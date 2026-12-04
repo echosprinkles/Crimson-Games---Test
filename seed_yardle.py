@@ -8,7 +8,10 @@ Check Yardle's answer list and (optionally) load it into the database.
 Warnings are printed for any answer that isn't exactly 5 letters A-Z, and for
 duplicates. Those lines are skipped (yardle.py skips them too).
 
---schedule assigns the answers to dates starting at START_DATE, in file order.
+--schedule assigns the answers to dates starting at START_DATE (or tomorrow, if
+that has passed, so today's live puzzle never changes) in a RANDOM order
+(not file order). answers.txt is grouped by theme and is public on GitHub; since
+the database isn't committed, nobody can read the upcoming answers off the repo.
 Dates that already have a row are left alone (INSERT OR IGNORE), so you can
 hand-pick a word for a special day, e.g. the day of The Game (example date):
     sqlite3 crimson.db "INSERT INTO yardle_answers VALUES ('2027-11-20', 'YALIE')"
@@ -16,12 +19,13 @@ hand-pick a word for a special day, e.g. the day of The Game (example date):
 
 import argparse
 import os
+import random
 import sqlite3
 import sys
 from contextlib import closing
 from datetime import timedelta
 
-from yardle import DATA_DIR, DEFAULT_DATABASE, START_DATE, VALID_WORDS, WORD_PATTERN, GUESSES
+from yardle import DATA_DIR, DEFAULT_DATABASE, START_DATE, VALID_WORDS, WORD_PATTERN, GUESSES, today
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -63,14 +67,18 @@ def main():
         with open(os.path.join(BASE_DIR, "schema_yardle.sql"), encoding="utf-8") as f:
             db.executescript(f.read())
         if args.schedule:
+            # Never change a puzzle that's already live: start tomorrow if START_DATE has passed.
+            first = max(START_DATE, today() + timedelta(days=1))
+            order = answers[:]
+            random.shuffle(order)   # unseeded on purpose: the order can't be recreated from the code
             with db:
-                for i, word in enumerate(answers):
+                for i, word in enumerate(order):
                     db.execute(
                         "INSERT OR IGNORE INTO yardle_answers (date, word) VALUES (?, ?)",
-                        ((START_DATE + timedelta(days=i)).isoformat(), word),
+                        ((first + timedelta(days=i)).isoformat(), word),
                     )
-            last = START_DATE + timedelta(days=len(answers) - 1)
-            print(f"Scheduled answers for {START_DATE} through {last} (existing dates kept).")
+            last = first + timedelta(days=len(answers) - 1)
+            print(f"Scheduled answers (shuffled) for {first} through {last} (existing dates kept).")
         db.commit()
     print(f"Tables ready in {args.db}. {len(VALID_WORDS)} valid guesses loaded.")
 
