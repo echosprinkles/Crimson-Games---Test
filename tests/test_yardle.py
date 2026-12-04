@@ -191,10 +191,32 @@ def test_win_reveals_answer_and_blocks_more_guesses(client):
 
 
 def test_loss_after_six(client):
+    # Guesses 1-5: the answer must not appear anywhere in the responses.
     for _ in range(5):
-        assert post(client, "HOUSE").get_json()["status"] == "playing"
+        res = post(client, "HOUSE")
+        assert res.get_json()["status"] == "playing"
+        assert res.get_json()["answer"] is None and b"ADAMS" not in res.data
+        assert b"ADAMS" not in client.get("/yardle/state").data
+    # 6th wrong guess: game over, answer revealed, session marks it finished.
     body = post(client, "HOUSE").get_json()
     assert body["status"] == "lost" and body["answer"] == "ADAMS"
+    with client.session_transaction() as s:
+        assert s["yardle"]["status"] == "lost"
+    # A refresh brings back all 6 rows plus the answer, and more guesses are refused.
+    state = client.get("/yardle/state").get_json()
+    assert state["status"] == "lost" and state["answer"] == "ADAMS" and len(state["guesses"]) == 6
+    assert post(client, "ADAMS").status_code == 409
+
+
+def test_logged_in_loss_saved(client):
+    import sqlite3
+    with client.session_transaction() as s:
+        s["user_id"] = 3
+    for _ in range(6):
+        post(client, "HOUSE")
+    with sqlite3.connect(client.application.config["DATABASE"]) as db:
+        rows = db.execute("SELECT user_id, game, result, num_guesses FROM plays").fetchall()
+    assert rows == [(3, "yardle", "loss", 6)]
 
 
 def test_invalid_guess_is_rejected_and_not_counted(client):

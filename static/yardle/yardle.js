@@ -123,13 +123,18 @@
 
     // ---------- Modal + share ----------
 
+    /**
+     * The one end-of-game pop-up, used for both a win and a loss; only the text changes.
+     * The answer comes from the server, which sends it only once the game is over.
+     */
     function showModal() {
         const won = state.status === "won";
         const n = state.guesses.length;
-        $("yardle-modal-title").textContent = won ? "Veritas! You got it." : "Next time!";
+        $("yardle-modal-title").textContent = won ? "Veritas! You got it." : "So close!";
         $("yardle-modal-text").textContent = won
-            ? `You found ${state.answer} in ${n} ${n === 1 ? "guess" : "guesses"}.`
-            : `The word was ${state.answer}.`;
+            ? `You found it in ${n} ${n === 1 ? "guess" : "guesses"}:`
+            : "Today's word was";
+        $("yardle-modal-answer").textContent = state.answer || "";
         $("yardle-share-text").hidden = true;
         $("yardle-modal").hidden = false;
         $("yardle-results-btn").hidden = false;
@@ -185,7 +190,12 @@
             state.status = data.status;
             state.answer = data.answer;
             data.guesses.forEach((g, r) => paintRow(r, g.word, g.colors));
-            if (state.status !== "playing") setTimeout(showModal, 500);
+            // Game already over (e.g. a refresh after losing): lock the keyboard and
+            // show the pop-up again. Only in this case did the server include the answer.
+            if (state.status !== "playing") {
+                lockKeyboard();
+                setTimeout(showModal, 500);
+            }
         } catch (err) {
             showMessage("Couldn't load Yardle. Try refreshing.", 0);
         }
@@ -223,14 +233,18 @@
             state.status = data.status;
             state.answer = data.answer;
 
+            // We only get here AFTER `await revealRow(...)`, i.e. once the last tile
+            // has finished flipping, so the pop-up can't spoil the reveal.
             if (state.status === "won") {
+                lockKeyboard();
                 bounceRow(r);
                 const praise = ["Genius!", "Magnificent!", "Impressive!", "Splendid!", "Great!", "Phew!"];
                 showMessage(praise[r] || "Nice!");
                 setTimeout(showModal, 1600);
             } else if (state.status === "lost") {
-                showMessage(state.answer, 2500);
-                setTimeout(showModal, 1800);
+                // 6th wrong guess: the server sent the answer with this response. Show it.
+                lockKeyboard();
+                setTimeout(showModal, 600);
             }
         } catch (err) {
             showMessage("Network error. Try again.");
@@ -240,6 +254,16 @@
     }
 
     // ---------- Input ----------
+
+    /**
+     * Once the game is over, grey out and disable the on-screen keys. handleKey()
+     * also ignores input when status isn't "playing", which covers the physical
+     * keyboard, and the server refuses extra guesses (409) in any case.
+     */
+    function lockKeyboard() {
+        $("yardle-keyboard").classList.add("locked");
+        document.querySelectorAll(".yardle-key").forEach((key) => { key.disabled = true; });
+    }
 
     /** One place for both keyboards: key is "A"-"Z", "ENTER" or "BACKSPACE". */
     function handleKey(key) {

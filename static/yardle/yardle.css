@@ -181,6 +181,9 @@
 .yardle-key.yellow { background: var(--yardle-present); color: #fff; }
 .yardle-key.gray   { background: var(--yardle-absent);  color: #fff; }
 
+/* Game over: keys are disabled and faded (see lockKeyboard() in yardle.js). */
+.yardle-keyboard.locked .yardle-key { opacity: 0.55; cursor: default; }
+
 /* ---------- Modal ---------- */
 .yardle-modal {
     position: fixed;
@@ -194,15 +197,25 @@
 .yardle-modal[hidden] { display: none; }
 .yardle-modal-box {
     position: relative;
+    box-sizing: border-box;   /* padding counts inside the width, so the card never touches the phone's edges */
     width: min(360px, 90vw);
     background: var(--yardle-paper);
     border-top: 6px solid var(--yardle-crimson);
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 1.5rem;
     text-align: center;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
-.yardle-modal-box h2 { margin-top: 0; color: var(--yardle-crimson); }
+.yardle-modal-box h2 { margin: 0 0 0.5rem; color: var(--yardle-crimson); }
+.yardle-modal-text { margin: 0; color: var(--yardle-absent); }
+/* The answer, big and crimson. clamp() shrinks it on narrow phones. */
+.yardle-modal-answer {
+    margin: 0.25rem 0 1.25rem;
+    font-size: clamp(2rem, 11vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--yardle-crimson);
+}
 .yardle-modal-close {
     position: absolute;
     top: 0.25rem;
@@ -223,6 +236,7 @@
     cursor: pointer;
 }
 .yardle-share:hover { background: var(--yardle-crimson-dark); }
+.yardle-share:focus-visible { outline: 3px solid var(--yardle-present); outline-offset: 2px; }
 .yardle-share-text { width: 100%; margin-top: 0.75rem; font-family: inherit; }
 .yardle-next { font-size: 0.85rem; color: var(--yardle-absent); margin-bottom: 0; }
 

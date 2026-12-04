@@ -43,12 +43,16 @@
         {% endfor %}
     </div>
 
-    {# Win/lose modal, shown by showModal() in yardle.js. #}
+    {#
+      ONE modal for both win and loss; showModal() in yardle.js fills in the text.
+      It's empty in the HTML because the answer only arrives from the server once the game is over.
+    #}
     <div id="yardle-modal" class="yardle-modal" hidden>
         <div class="yardle-modal-box" role="dialog" aria-modal="true" aria-labelledby="yardle-modal-title">
             <button type="button" class="yardle-modal-close" id="yardle-modal-close" aria-label="Close">&times;</button>
             <h2 id="yardle-modal-title"></h2>
-            <p id="yardle-modal-text"></p>
+            <p id="yardle-modal-text" class="yardle-modal-text"></p>
+            <p id="yardle-modal-answer" class="yardle-modal-answer"></p>
             <button type="button" id="yardle-share" class="yardle-share">Share</button>
             {# Fallback if the clipboard API isn't available (e.g. plain http on a non-localhost address). #}
             <textarea id="yardle-share-text" class="yardle-share-text" readonly rows="8" hidden></textarea>

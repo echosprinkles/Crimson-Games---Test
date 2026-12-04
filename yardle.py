@@ -254,8 +254,14 @@ def load_guesses(day):
     return list(saved.get("guesses", []))
 
 
-def store_guesses(day, guesses):
-    session["yardle"] = {"date": day.isoformat(), "guesses": guesses}
+def store_guesses(day, guesses, status):
+    """Save today's guesses and whether the game is finished ("playing", "won" or "lost").
+
+    The status is recorded so the session clearly says "today's game is over".
+    The server still works it out again from the guesses on every request
+    (game_status), so it can never disagree with the board.
+    """
+    session["yardle"] = {"date": day.isoformat(), "guesses": guesses, "status": status}
 
 
 def board_state(day, guesses, answer):
@@ -318,10 +324,10 @@ def guess():
         return jsonify({"error": error}), 400
 
     guesses.append(word)
-    store_guesses(day, guesses)
-    status = game_status(guesses, answer)
+    status = game_status(guesses, answer)   # "won", "lost" (6th miss), or "playing"
+    store_guesses(day, guesses, status)     # a finished game is marked as such in the session
 
-    # Logged-in players get the result saved when the game ends. Guests just play.
+    # Logged-in players get the result (win OR loss) saved when the game ends. Guests just play.
     if status != "playing" and session.get("user_id"):
         save_play(session["user_id"], day, "win" if status == "won" else "loss", len(guesses))
 
