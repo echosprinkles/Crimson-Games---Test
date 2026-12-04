@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}Yardle{% endblock %}
+
+{% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='yardle/yardle.css') }}">
+
+{#
+  No game data in this page on purpose: yardle.js gets the board from
+  /yardle/state, so the answer is never in the HTML.
+#}
+<div class="yardle" id="yardle">
+    <header class="yardle-header">
+        <h1>Yardle</h1>
+        <button type="button" id="yardle-results-btn" class="yardle-link-btn" hidden>Results</button>
+    </header>
+    <p class="yardle-subtitle">Guess the Harvard word in six tries.</p>
+
+    {# Short messages ("Not in word list", "Copied!"). aria-live makes screen readers announce them. #}
+    <div id="yardle-message" class="yardle-message" role="status" aria-live="polite"></div>
+
+    {# The board: max_guesses rows x word_length tiles, sizes passed in from yardle.py. #}
+    <div id="yardle-board" class="yardle-board" aria-label="Yardle board">
+        {% for r in range(max_guesses) %}
+        <div class="yardle-row" data-row="{{ r }}">
+            {% for c in range(word_length) %}
+            <div class="yardle-tile" data-col="{{ c }}"></div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {# On-screen keyboard. Each key's data-key is what it sends to handleKey() in yardle.js. #}
+    <div id="yardle-keyboard" class="yardle-keyboard" aria-label="Keyboard">
+        {% for row in ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"] %}
+        <div class="yardle-key-row">
+            {% if loop.last %}<button type="button" class="yardle-key wide" data-key="ENTER">Enter</button>{% endif %}
+            {% for letter in row %}
+            <button type="button" class="yardle-key" data-key="{{ letter }}">{{ letter }}</button>
+            {% endfor %}
+            {% if loop.last %}<button type="button" class="yardle-key wide" data-key="BACKSPACE" aria-label="Backspace">&#9003;</button>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {#
+      ONE modal for both win and loss; showModal() in yardle.js fills in the text.
+      It's empty in the HTML because the answer only arrives from the server once the game is over.
+    #}
+    <div id="yardle-modal" class="yardle-modal" hidden>
+        <div class="yardle-modal-box" role="dialog" aria-modal="true" aria-labelledby="yardle-modal-title">
+            <button type="button" class="yardle-modal-close" id="yardle-modal-close" aria-label="Close">&times;</button>
+            <h2 id="yardle-modal-title"></h2>
+            <p id="yardle-modal-text" class="yardle-modal-text"></p>
+            <p id="yardle-modal-answer" class="yardle-modal-answer"></p>
+            <button type="button" id="yardle-share" class="yardle-share">Share</button>
+            {# Fallback if the clipboard API isn't available (e.g. plain http on a non-localhost address). #}
+            <textarea id="yardle-share-text" class="yardle-share-text" readonly rows="8" hidden></textarea>
+            <p class="yardle-next">New Yardle every midnight, Eastern time.</p>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='yardle/yardle.js') }}"></script>
+{% endblock %}
