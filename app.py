@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, render_template
 
+from crillion import crillion_bp
 from yardle import yardle_bp
 
 app = Flask(__name__)
@@ -11,6 +12,7 @@ app.config["DATABASE"] = os.path.join(os.path.dirname(os.path.abspath(__file__))
 
 # Games (each lives in its own file as a Blueprint)
 app.register_blueprint(yardle_bp)          # /yardle/
+app.register_blueprint(crillion_bp)        # /crillion/  (run `python seed_crillion.py` once first)
 
 # The 10 crests in static/crests/ (one per colored tile in the hero)
 HOUSES = ["pforzheimer", "harvard", "lowell", "crillionlogo", "quincy",
