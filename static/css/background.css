@@ -1,0 +1,274 @@
+/*
+ * Shared site styles for every Crimson Games page:
+ *   1. the animated Charles River background (templates/partials/background.html)
+ *   2. the top bar with the logo (templates/layout.html)
+ *   3. the page-load entrance animation and reduced-motion rules
+ *
+ * Performance: everything that moves animates only `transform` or `opacity`,
+ * which browsers can hand to the GPU, so it stays smooth on phones.
+ */
+
+/* ---------- Page canvas ---------- */
+html {
+    min-height: 100%;
+    background: #c9dae4;              /* sky color, in case the scene hasn't painted yet */
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: transparent;          /* let the fixed scene show through */
+    overflow-x: hidden;               /* moving things never cause sideways scrolling */
+}
+
+/* ==========================================================================
+   1. THE SCENE: fixed behind everything, exactly one screen in size
+   ========================================================================== */
+.cg-scene {
+    position: fixed;
+    inset: 0;                         /* 100vw x 100vh, no edges */
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    /* Sky: soft blue up high, warm ivory at the horizon, with a faint sun glow. */
+    background:
+        radial-gradient(ellipse 60% 35% at 72% 58%, rgba(255, 238, 205, 0.55), transparent 70%),
+        linear-gradient(to bottom, #b7cedd 0%, #cfdee7 32%, #eae6db 52%, #f5eedf 60%);
+}
+
+/* Shared "glide across the screen" motion. Each mover sits at left: 0 and is
+   carried from off-screen left to off-screen right, then loops. */
+@keyframes cg-glide {
+    from { transform: translateX(-35vw); }
+    to   { transform: translateX(110vw); }
+}
+
+/* ---- Clouds ---- */
+.cg-cloud {
+    position: absolute;
+    left: 0;
+    opacity: 0.75;
+    animation: cg-glide linear infinite;
+}
+.cg-cloud-1 { animation-duration: 160s; animation-delay: -40s;  --rest: 8vw; }
+.cg-cloud-2 { animation-duration: 210s; animation-delay: -150s; --rest: 55vw; opacity: 0.6; }
+.cg-cloud-3 { animation-duration: 190s; animation-delay: -95s;  --rest: 30vw; opacity: 0.55; }
+.cg-cloud-4 { animation-duration: 240s; animation-delay: -10s;  --rest: 80vw; }
+
+/* ---- Skyline: sits right on top of the river ---- */
+.cg-skyline {
+    position: absolute;
+    left: 0;
+    bottom: 40vh;                     /* the river is the bottom 40% */
+    width: 100%;
+    height: 24vh;
+    opacity: 0.9;
+}
+
+/* ---- River ---- */
+.cg-river {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 40vh;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #a9c2cf 0%, #87a7b8 30%, #648aa0 100%);
+}
+
+/* Waves: a wavy line repeated sideways (SVG background), each strip sliding by
+   exactly one tile width per loop (--tile), so it never jumps. */
+.cg-wave {
+    position: absolute;
+    left: 0;
+    width: calc(100% + var(--tile));
+    height: var(--h);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q25 2 50 10 T100 10' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
+    background-size: var(--tile) var(--h);
+    background-repeat: repeat-x;
+    animation: cg-wave var(--speed) linear infinite;
+}
+@keyframes cg-wave { to { transform: translateX(calc(-1 * var(--tile))); } }
+.cg-wave-1 { top: 5%;  --tile: 120px; --h: 8px;  --speed: 24s; opacity: 0.30; }
+.cg-wave-2 { top: 22%; --tile: 180px; --h: 12px; --speed: 18s; opacity: 0.32; animation-direction: reverse; }
+.cg-wave-3 { top: 42%; --tile: 240px; --h: 15px; --speed: 13s; opacity: 0.36; }
+.cg-wave-4 { top: 63%; --tile: 320px; --h: 20px; --speed: 10s; opacity: 0.40; animation-direction: reverse; }
+.cg-wave-5 { top: 84%; --tile: 420px; --h: 26px; --speed: 8s;  opacity: 0.44; }
+
+/* Sparkles: tiny highlights that fade in and out. */
+.cg-sparkle {
+    position: absolute;
+    width: 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: #ffffff;
+    opacity: 0;
+    animation: cg-twinkle 4.2s ease-in-out infinite;
+}
+@keyframes cg-twinkle {
+    0%, 100% { opacity: 0; transform: scaleX(0.6); }
+    50%      { opacity: 0.85; transform: scaleX(1.3); }
+}
+
+/* Far-away sailboat: drifts very slowly along the far bank. */
+.cg-sailboat {
+    position: absolute;
+    left: 0;
+    top: -1%;
+    width: 30px;
+    opacity: 0.8;
+    animation: cg-glide 320s linear infinite;
+    animation-delay: -120s;
+    --rest: 70vw;
+}
+
+/* Ducks: bob gently in place. */
+.cg-duck {
+    position: absolute;
+    width: 30px;
+    animation: cg-bob 3.2s ease-in-out infinite;
+}
+.cg-duck-2 { width: 26px; animation-delay: -1.1s; }
+.cg-duck-3 { width: 24px; animation-delay: -2.2s; transform: scaleX(-1); }
+@keyframes cg-bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(3px) rotate(2deg); }
+}
+.cg-duck-3 { animation-name: cg-bob-flipped; }
+@keyframes cg-bob-flipped {
+    0%, 100% { transform: scaleX(-1) translateY(0) rotate(-2deg); }
+    50%      { transform: scaleX(-1) translateY(3px) rotate(2deg); }
+}
+
+/* Rowing shells: smaller and slower = farther away. */
+.cg-shell {
+    position: absolute;
+    left: 0;
+    animation: cg-glide linear infinite;
+}
+.cg-shell svg { display: block; width: 100%; height: auto; }
+.cg-shell-far  { top: 12%; width: clamp(90px, 10vw, 140px);  animation-duration: 75s; animation-delay: -30s; --rest: 60vw; opacity: 0.8; }
+.cg-shell-mid  { top: 36%; width: clamp(130px, 15vw, 210px); animation-duration: 55s; animation-delay: -8s;  --rest: 12vw; }
+.cg-shell-near { top: 62%; width: clamp(180px, 22vw, 300px); animation-duration: 42s; animation-delay: -26s; --rest: 40vw; }
+
+/* Oars: each <g class="cg-oar"> is drawn with its oarlock at (0,0), so
+   rotating around 0 0 swings the blade like a stroke: catch, drive, recovery. */
+.cg-oar {
+    transform-origin: 0 0;
+    animation: cg-stroke 1.9s ease-in-out infinite;
+}
+.cg-shell-mid .cg-oar  { animation-duration: 1.7s; }
+.cg-shell-near .cg-oar { animation-duration: 1.5s; }
+@keyframes cg-stroke {
+    0%   { transform: rotate(-26deg); }  /* catch: blade reaches forward */
+    45%  { transform: rotate(20deg); }   /* drive: blade sweeps back through the water */
+    100% { transform: rotate(-26deg); }  /* recovery */
+}
+
+/* Falling leaves: each falls during the first ~60% of a long cycle and is
+   invisible for the rest, so they show up only now and then. */
+.cg-leaf {
+    position: absolute;
+    top: -6vh;
+    width: 20px;
+    opacity: 0;
+    animation: cg-fall linear infinite;
+}
+.cg-leaf svg { display: block; width: 100%; animation: cg-sway 3.4s ease-in-out infinite alternate; }
+.cg-leaf-1 { animation-duration: 28s; animation-delay: 2s; }
+.cg-leaf-2 { animation-duration: 34s; animation-delay: 11s; width: 16px; }
+.cg-leaf-3 { animation-duration: 31s; animation-delay: 19s; width: 22px; }
+.cg-leaf-4 { animation-duration: 37s; animation-delay: 6s;  width: 18px; }
+.cg-leaf-5 { animation-duration: 29s; animation-delay: 25s; }
+@keyframes cg-fall {
+    0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    4%   { opacity: 0.85; }
+    55%  { opacity: 0.85; }
+    62%  { transform: translate(9vw, 112vh) rotate(420deg); opacity: 0; }
+    100% { transform: translate(9vw, 112vh) rotate(420deg); opacity: 0; }
+}
+@keyframes cg-sway {
+    from { transform: translateX(-14px) rotate(-25deg); }
+    to   { transform: translateX(14px) rotate(25deg); }
+}
+
+/* A light ivory veil over the whole scene keeps it calm and muted. */
+.cg-veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(248, 245, 238, 0.28);
+}
+
+/* ==========================================================================
+   2. SHARED TOP BAR WITH THE LOGO
+   ========================================================================== */
+.cg-topbar {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.62);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(165, 28, 48, 0.15);
+}
+.cg-brand { display: inline-flex; border-radius: 6px; transition: transform 0.15s ease; }
+.cg-brand img { display: block; height: 50px; width: auto; }
+@media (hover: hover) { .cg-brand:hover { transform: translateY(-1px); } }
+.cg-brand:focus-visible { outline: 3px solid #e0b341; outline-offset: 3px; }
+@media (max-width: 600px) {
+    .cg-topbar { padding: 0.4rem 0.75rem; }
+    .cg-brand img { height: 36px; }
+}
+
+/* Shared "glass card" look for game content sitting on the scene. */
+.cg-card {
+    background: rgba(255, 255, 255, 0.74);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(40, 40, 60, 0.12);
+}
+
+/* ==========================================================================
+   3. PAGE ENTRANCE + REDUCED MOTION
+   ========================================================================== */
+/* Each top-level block fades and slides up on load. fill-mode "backwards"
+   means no transform is left behind afterwards, so position: fixed pop-ups
+   inside still work normally. */
+.cg-main > * { animation: cg-enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.cg-main > *:nth-child(2) { animation-delay: 0.08s; }
+.cg-main > *:nth-child(3) { animation-delay: 0.16s; }
+@keyframes cg-enter {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
+/* People who ask their OS for less motion get a still scene and near-instant UI changes. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .cg-scene, .cg-scene * { animation: none !important; }
+    /* Movers freeze at a resting spot instead of off-screen. */
+    .cg-cloud, .cg-shell, .cg-sailboat { transform: translateX(var(--rest, 20vw)); }
+    .cg-leaf { display: none; }
+}
+
+/* ==========================================================================
+   4. HOMEPAGE: the intro text sits on a glass card so it reads cleanly over the river
+   ========================================================================== */
+.cg-intro-card {
+    display: inline-block;
+    padding: 1.75rem 2rem;
+    background: rgba(255, 255, 255, 0.76);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(40, 40, 60, 0.12);
+}
+@media (max-width: 700px) {
+    .cg-intro-card { padding: 1.25rem 1.25rem; }
+}

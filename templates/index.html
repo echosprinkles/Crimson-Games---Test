@@ -9,11 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/background.css') }}">
 </head>
 <body>
+  {% include "partials/background.html" %}
   <header class="topbar">
     <a class="brand" href="/" aria-label="Crimson Games home">
-      <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
+      <img src="{{ url_for('static', filename='images/crimson-games-logo.png') }}" alt="Crimson Games">
     </a>
     <nav class="links">
       <a href="#games">Our Games</a>
@@ -23,7 +25,7 @@
     </nav>
   </header>
 
-  <main>
+  <main class="cg-main">
     <section class="hero">
       <div class="tiles" aria-hidden="true">
         {% for h in houses %}
@@ -34,12 +36,14 @@
       </div>
 
       <div class="intro">
-        <h1>Games</h1>
-        <p class="lead">
-          Since the launch of The Crimson in 1842, Harvard has loved a good
-          puzzle. Crimson Games brings engaging word and logic games to the
-          Yard every day.
-        </p>
+        <div class="cg-intro-card">
+          <h1>Games</h1>
+          <p class="lead">
+            Since the launch of The Crimson in 1842, Harvard has loved a good
+            puzzle. Crimson Games brings engaging word and logic games to the
+            Yard every day.
+          </p>
+        </div>
       </div>
     </section>
 

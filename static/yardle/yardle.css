@@ -6,7 +6,7 @@
  * Tiles keep the usual green / gold / gray meaning so they match the
  * 🟩🟨⬛ share grid. Crimson is used for the header, buttons, borders and modal.
  */
-.yardle {
+.yardle, .yardle-modal {
     --yardle-crimson: #a51c30;      /* Harvard crimson */
     --yardle-crimson-dark: #7a1424;
     --yardle-correct: #3d7a4a;      /* green: right letter, right spot */
@@ -17,10 +17,21 @@
     --yardle-empty-border: #d6d0d1;
     --yardle-filled-border: #8c8586;
     --yardle-key-bg: #e8e3e4;
+}
 
+/* The game sits on a frosted-glass card over the shared river background. */
+.yardle {
+    box-sizing: border-box;
+    width: calc(100% - 1rem);
     max-width: 500px;
-    margin: 0 auto;
-    padding: 0.5rem;
+    margin: 1rem auto;
+    padding: 0.6rem 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.76);
+    -webkit-backdrop-filter: blur(10px) saturate(1.1);
+    backdrop-filter: blur(10px) saturate(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(40, 40, 60, 0.14);
     color: var(--yardle-ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex;
@@ -106,7 +117,7 @@
 }
 .yardle-tile.filled {
     border-color: var(--yardle-filled-border);
-    animation: yardle-pop 0.1s ease-in-out;
+    animation: yardle-pop 0.12s ease-out;
 }
 
 /* Revealed tiles: colored background, white letter. */
@@ -134,7 +145,7 @@
 }
 
 @keyframes yardle-pop {
-    50% { transform: scale(1.1); }
+    50% { transform: scale(1.12); }
 }
 
 /* Win: tiles jump one after another (the delays are set in the JS). */
@@ -147,6 +158,23 @@
 /* Turn off motion for people who ask their OS for less of it. */
 @media (prefers-reduced-motion: reduce) {
     .yardle-tile, .yardle-row { animation: none !important; }
+    .yardle-key, .yardle-share, .yardle-modal, .yardle-modal-box { transition: none !important; }
+}
+
+/* Win confetti: pieces are made and animated by confetti() in yardle.js. */
+.yardle-confetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1100;
+}
+.yardle-confetti span {
+    position: absolute;
+    top: -20px;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
 }
 
 /* ---------- Keyboard ---------- */
@@ -174,15 +202,22 @@
     font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;   /* no double-tap zoom on phones */
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+/* Keys lift a little on hover (mouse only) and press down when tapped. */
+@media (hover: hover) {
+    .yardle-key:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12); }
+    .yardle-share:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(165, 28, 48, 0.3); }
 }
 .yardle-key.wide { flex: 1.5; max-width: 68px; font-size: 0.8rem; }
-.yardle-key:active { filter: brightness(0.9); }
+.yardle-key:active { filter: brightness(0.9); transform: translateY(1px) scale(0.96); box-shadow: none; }
 .yardle-key.green  { background: var(--yardle-correct); color: #fff; }
 .yardle-key.yellow { background: var(--yardle-present); color: #fff; }
 .yardle-key.gray   { background: var(--yardle-absent);  color: #fff; }
 
 /* Game over: keys are disabled and faded (see lockKeyboard() in yardle.js). */
-.yardle-keyboard.locked .yardle-key { opacity: 0.55; cursor: default; }
+.yardle-keyboard.locked .yardle-key { opacity: 0.55; cursor: default; transform: none; box-shadow: none; }
 
 /* ---------- Modal ---------- */
 .yardle-modal {
@@ -193,8 +228,15 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    animation: none;          /* not part of the page-load entrance */
+    opacity: 0;
+    transition: opacity 0.2s ease;
 }
 .yardle-modal[hidden] { display: none; }
+/* Pop-up in/out: showModal()/hideModal() in yardle.js toggle .open. */
+.yardle-modal.open { opacity: 1; }
+.yardle-modal-box { transform: scale(0.92) translateY(8px); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+.yardle-modal.open .yardle-modal-box { transform: none; }
 .yardle-modal-box {
     position: relative;
     box-sizing: border-box;   /* padding counts inside the width, so the card never touches the phone's edges */
@@ -234,13 +276,18 @@
     font-size: 1.1rem;
     font-weight: 700;
     cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
 }
 .yardle-share:hover { background: var(--yardle-crimson-dark); }
+.yardle-share:active { transform: translateY(1px) scale(0.97); box-shadow: none; }
 .yardle-share:focus-visible { outline: 3px solid var(--yardle-present); outline-offset: 2px; }
 .yardle-share-text { width: 100%; margin-top: 0.75rem; font-family: inherit; }
 .yardle-next { font-size: 0.85rem; color: var(--yardle-absent); margin-bottom: 0; }
 
 /* ---------- Small phones ---------- */
+@media (max-width: 600px) {
+    .yardle { margin: 0.5rem auto; padding: 0.5rem 0.5rem 0.75rem; }
+}
 @media (max-width: 380px) {
     .yardle-key { height: 48px; font-size: 0.85rem; }
     .yardle-key-row { gap: 4px; }

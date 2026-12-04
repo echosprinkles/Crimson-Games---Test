@@ -40,8 +40,40 @@
 
     // ---------- small helpers ----------
 
+    const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /** Restart a CSS animation class (removing it, forcing a reflow, adding it again). */
+    function replay(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+    }
+
+    /** Show one screen; a screen that wasn't already showing slides in. */
     function show(screen) {
-        SCREENS.forEach((id) => { $(id).hidden = id !== screen; });
+        SCREENS.forEach((id) => {
+            const el = $(id);
+            const wasHidden = el.hidden;
+            el.hidden = id !== screen;
+            if (id === screen && wasHidden) replay(el, "cr-enter");
+        });
+    }
+
+    /** Count a number up (or down) to `to` over ~0.7s. Instant if motion is reduced. */
+    function animateNumber(el, to, from = Number(el.textContent) || 0) {
+        cancelAnimationFrame(el._countId);
+        if (REDUCED_MOTION || from === to) {
+            el.textContent = to;
+            return;
+        }
+        const start = performance.now();
+        const step = (t) => {
+            const k = Math.min(1, (t - start) / 700);
+            const eased = 1 - Math.pow(1 - k, 3);             // ease-out
+            el.textContent = Math.round(from + (to - from) * eased);
+            if (k < 1) el._countId = requestAnimationFrame(step);
+        };
+        el._countId = requestAnimationFrame(step);
     }
 
     let messageTimer = null;
@@ -71,7 +103,7 @@
     // ---------- the river, score and progress dots ----------
 
     function updateProgress() {
-        $("cr-total").textContent = state.total;
+        animateNumber($("cr-total"), state.total);
         // --progress (0 to 1) moves the shell from Weld Boathouse to the Head of the Charles (see the CSS).
         $("cr-water").style.setProperty("--progress", Math.min(1, state.total / MAX_SCORE));
         const dots = document.querySelectorAll(".cr-dot");
@@ -145,6 +177,7 @@
         $("cr-difficulty").textContent = p.difficulty;
         $("cr-difficulty").className = `cr-chip ${p.difficulty}`;
         $("cr-prompt").textContent = p.text;
+        replay($("cr-prompt"), "cr-enter");        // the new prompt slides in
         input.disabled = false;
         input.focus();
         updateProgress();
@@ -158,7 +191,7 @@
     /** Redraws the timer about 60 times a second; when it reaches 0 the prompt is submitted empty. */
     function tick() {
         const left = Math.max(0, state.deadline - performance.now()) / 1000;
-        $("cr-timer-bar").style.width = `${(left / state.limit) * 100}%`;
+        $("cr-timer-bar").style.transform = `scaleX(${left / state.limit})`;
         $("cr-seconds").textContent = Math.ceil(left);
         $("cr-timer").classList.toggle("urgent", left <= URGENT_SECONDS);
         if (left <= 0) {
@@ -222,6 +255,7 @@
             $("cr-feedback-detail").textContent =
                 `Prompt ${state.slot + 1} of ${COUNT} is next. Its clock starts when you press the button.`;
         }
+        replay($("cr-feedback-emoji"), "cr-pop");
         $("cr-next-btn").textContent = state.done ? "See results" : "Next prompt";
         show("cr-between");
         state.nextReadyAt = performance.now() + 400;
@@ -244,24 +278,27 @@
         state.history = data.items.map((i) => ({ slot: i.slot, outcome: i.outcome, tier: i.tier, points: i.points }));
         updateProgress();
 
-        $("cr-final-total").textContent = data.total;
+        animateNumber($("cr-final-total"), data.total, 0);
         const pct = Math.round((100 * data.total) / data.maxScore);
         $("cr-final-line").textContent = `You rowed ${pct}% of the way from Weld Boathouse to the Head of the Charles.`;
 
         const list = $("cr-result-list");
-        list.replaceChildren(...data.items.map(resultItem));
+        list.replaceChildren(...data.items.map((item, i) => resultItem(item, i)));
         $("cr-share-text").hidden = true;
         show("cr-results");
     }
 
-    /** One <li> on the results screen, built with textContent only. */
-    function resultItem(item) {
+    /** One <li> on the results screen, built with textContent only. Rows rise in one by one. */
+    function resultItem(item, i = 0) {
         const li = document.createElement("li");
         li.className = `cr-result tier-${item.tier || "miss"}`;
+        li.style.animationDelay = `${i * 70}ms`;
 
         const head = document.createElement("div");
         head.className = "cr-result-head";
         const emoji = document.createElement("span");
+        emoji.className = "cr-badge";                    // tier badge pops in after its row
+        emoji.style.animationDelay = `${200 + i * 70}ms`;
         emoji.textContent = item.emoji;
         const prompt = document.createElement("span");
         prompt.className = "cr-result-prompt";

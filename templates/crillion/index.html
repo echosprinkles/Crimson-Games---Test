@@ -17,6 +17,8 @@
 <div class="crillion" id="crillion"
      data-max-score="{{ max_score }}" data-count="{{ prompts_per_day }}" data-time-limit="{{ time_limit }}">
 
+    {# The title, river and score sit together on one frosted-glass panel. #}
+    <div class="cr-panel">
     <div class="cr-bricks" aria-hidden="true"></div>
 
     <header class="cr-header">
@@ -28,6 +30,8 @@
     {# Progress: a rowing shell travels down the Charles as your score grows. #}
     <section class="cr-river" aria-label="Your progress down the Charles">
         <div class="cr-water" id="cr-water">
+            {# The track moves (transform only) as the score grows; the shell bobs inside it. #}
+            <div class="cr-shell-track">
             <svg class="cr-shell" viewBox="0 0 72 28" aria-hidden="true">
                 {# Oars (drawn first, so they sit under the hull) #}
                 <g class="cr-oars" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round">
@@ -43,6 +47,7 @@
                    <circle cx="40" cy="14" r="2.3"/><circle cx="49" cy="14" r="2.3"/></g>
                 <circle cx="58" cy="14" r="1.8" fill="#2b2b2b"/>{# coxswain #}
             </svg>
+            </div>
         </div>
         <div class="cr-river-labels"><span>Weld Boathouse</span><span>Head of the Charles</span></div>
         <div class="cr-progress-row">
@@ -52,6 +57,7 @@
             <p class="cr-score"><span id="cr-total">0</span><small> / {{ max_score }}</small></p>
         </div>
     </section>
+    </div>
 
     {# ---------- Screen 1: how to play ---------- #}
     <section class="cr-card" id="cr-start" hidden>
@@ -109,6 +115,7 @@
         <p class="cr-note">New prompts every midnight, Eastern time.</p>
     </section>
 
+    {# Fixed toast. Kept outside .cr-panel and the cards, whose blur would trap a fixed element. #}
     <div class="cr-message" id="cr-message" role="status" aria-live="polite"></div>
 </div>
 

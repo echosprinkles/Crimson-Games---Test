@@ -136,13 +136,54 @@
             : "Today's word was";
         $("yardle-modal-answer").textContent = state.answer || "";
         $("yardle-share-text").hidden = true;
-        $("yardle-modal").hidden = false;
+        const modal = $("yardle-modal");
+        clearTimeout(modalTimer);
+        modal.hidden = false;
+        // Wait two frames so the browser paints the closed state first; then
+        // adding .open fades the backdrop in and scales the card up (see the CSS).
+        requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add("open")));
         $("yardle-results-btn").hidden = false;
         $("yardle-share").focus();
     }
 
+    let modalTimer = null;
     function hideModal() {
-        $("yardle-modal").hidden = true;
+        const modal = $("yardle-modal");
+        modal.classList.remove("open");                         // fade + scale out...
+        clearTimeout(modalTimer);
+        modalTimer = setTimeout(() => { modal.hidden = true; }, 220);   // ...then remove it
+    }
+
+    /**
+     * A short burst of crimson and gold confetti for a win. Only transform and
+     * opacity are animated, and it's skipped for people who prefer less motion.
+     */
+    function confetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!Element.prototype.animate) return;
+        const layer = document.createElement("div");
+        layer.className = "yardle-confetti";
+        layer.setAttribute("aria-hidden", "true");
+        const colors = ["#a51c30", "#7a1424", "#c9a227", "#e0b341", "#ffffff"];
+        for (let i = 0; i < 70; i++) {
+            const piece = document.createElement("span");
+            piece.style.left = `${Math.random() * 100}%`;
+            piece.style.background = colors[i % colors.length];
+            layer.appendChild(piece);
+            const drift = (Math.random() - 0.5) * 160;
+            const fall = window.innerHeight * (0.6 + Math.random() * 0.5);
+            const spin = (Math.random() - 0.5) * 900;
+            piece.animate(
+                [
+                    { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+                    { transform: `translate(${drift}px, ${fall}px) rotate(${spin}deg)`, opacity: 0 },
+                ],
+                { duration: 1400 + Math.random() * 900, delay: Math.random() * 250,
+                  easing: "cubic-bezier(0.2, 0.6, 0.4, 1)", fill: "forwards" }
+            );
+        }
+        document.body.appendChild(layer);
+        setTimeout(() => layer.remove(), 2600);
     }
 
     /**
@@ -238,6 +279,7 @@
             if (state.status === "won") {
                 lockKeyboard();
                 bounceRow(r);
+                confetti();                              // only for a live win, never on reload
                 const praise = ["Genius!", "Magnificent!", "Impressive!", "Splendid!", "Great!", "Phew!"];
                 showMessage(praise[r] || "Nice!");
                 setTimeout(showModal, 1600);
