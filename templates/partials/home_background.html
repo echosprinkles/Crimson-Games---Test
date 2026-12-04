@@ -4,9 +4,9 @@
   Yardle and Crillion keep the Charles River scene. Styles: static/css/home-background.css.
 
   Layers, back to front: warm ivory base, faint brick texture, floating logo
-  tiles (crimson / gold / white rounded squares with soft dark outlines, some
-  with serif letters, a few flipping like Yardle tiles), drifting leaves, and
-  ivy in the bottom corners. Original inline SVG and CSS only; all motion is
+  tiles (crimson / gold / white rounded squares with soft dark outlines and
+  the letters of HARVARD, a few flipping like Yardle tiles), drifting leaves,
+  and sparse ivy creeping in from the edges. Original inline SVG and CSS only; all motion is
   transform/opacity and stops for prefers-reduced-motion.
 
   The root also has the class cg-scene so it shares the base scene rules in
@@ -56,74 +56,78 @@
     </div>
     {% endfor %}
 
-    {# A few autumn leaves (crimson and gold). They reuse the leaf animation in background.css. #}
-    {% for l in [("1", "18%", "#a51c30"), ("2", "46%", "#d9a63e"), ("3", "71%", "#b8452f"), ("4", "88%", "#e0b341")] %}
-    <div class="cg-leaf cg-leaf-{{ l[0] }}" style="left: {{ l[1] }}">
-        <svg viewBox="0 0 24 24">
-            <path d="M12 2 C16 6 20 8 20 13 C20 18 15 21 12 22 C9 21 4 18 4 13 C4 8 8 6 12 2 Z" fill="{{ l[2] }}"/>
-            <line x1="12" y1="5" x2="12" y2="23" stroke="#6b3b1f" stroke-width="1"/>
-        </svg>
+    {#
+      Falling leaves in crimson and gold: (left %, size px, color, fall seconds, delay s, tilt deg).
+      They reuse the fall and sway motion from background.css; size, speed and tilt vary per leaf.
+    #}
+    {% for l in [(8, 16, "#a51c30", 44, 4, -30), (24, 22, "#e0b341", 52, 19, 40), (40, 14, "#b8452f", 40, 33, 10),
+                 (57, 20, "#d9a63e", 48, 9, -50), (73, 18, "#a51c30", 56, 27, 70), (90, 24, "#e0b341", 46, 14, -15)] %}
+    <div class="cg-leaf" style="left: {{ l[0] }}%; width: {{ l[1] }}px; animation-duration: {{ l[3] }}s; animation-delay: {{ l[4] }}s">
+        <div style="transform: rotate({{ l[5] }}deg)">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 2 C16 6 20 8 20 13 C20 18 15 21 12 22 C9 21 4 18 4 13 C4 8 8 6 12 2 Z" fill="{{ l[2] }}"/>
+                <line x1="12" y1="5" x2="12" y2="23" stroke="#6b3b1f" stroke-width="1"/>
+            </svg>
+        </div>
     </div>
     {% endfor %}
 
     {#
-      Ivy framing the page: vines climbing both sides and one running along the
-      bottom, plus fuller clusters in the corners. Mostly greens with a few autumn
-      reds; everything stays at the edges. Right-side pieces are mirrored copies.
+      Ivy creeping in from the edges: thin, sparse vines of three lengths, each
+      with a curving stem, a couple of branches and widely spaced leaves.
+      Every shape grows to the right from its root at (0, 75% of its height);
+      each placement roots it on an edge, turns it to its own angle, and mirrors
+      it on the right side. They sit behind the cards like the rest of the scene.
     #}
-    {% set ivy_colors = ["#6f8e58", "#5d7a4a", "#86a36b", "#4f6b3f", "#7c9a5f", "#a5402e", "#6f8e58", "#5d7a4a", "#86a36b", "#b8452f", "#4f6b3f", "#7c9a5f"] %}
+    {% set ivy_colors = ["#6f8e58", "#5d7a4a", "#86a36b", "#a5402e", "#4f6b3f", "#7c9a5f", "#6f8e58", "#86a36b", "#5d7a4a", "#b8452f", "#7c9a5f", "#4f6b3f"] %}
     {% set ivy_leaf = "M0 0 C-7 -3 -12 -11 -8 -17 C-5 -15 -2 -16 0 -23 C2 -16 5 -15 8 -17 C12 -11 7 -3 0 0 Z" %}
-
-    {# side vines: a wavy stem up the edge, leaves alternating left and right #}
-    {% for side in ["left", "right"] %}
-    <div class="cg-ivy-side cg-ivy-side-{{ side }}">
-        <svg class="cg-ivy-sway" viewBox="0 0 80 600">
-            <path d="M24 600 Q48 570 34 540{% for i in range(9) %} T34 {{ 480 - i * 60 }}{% endfor %}"
-                  fill="none" stroke="#5d7a4a" stroke-width="2.6" stroke-linecap="round"/>
-            {% for i in range(25) %}
-            {% set y = 592 - i * 22 %}
-            <path d="{{ ivy_leaf }}" fill="{{ ivy_colors[(i + (3 if side == 'right' else 0)) % 12] }}"
-                  transform="translate({{ 34 + (13 if i % 2 else -13) }} {{ y }}) rotate({{ (70 if i % 2 else -70) + (i * 17) % 30 - 15 }}) scale({{ 1.15 - i * 0.018 }})"/>
-            {% endfor %}
-        </svg>
-    </div>
-    {% endfor %}
-
-    {# a vine along the bottom edge #}
-    <div class="cg-ivy-bottom">
-        <svg class="cg-ivy-drift" viewBox="0 0 1200 60" preserveAspectRatio="xMidYMax slice">
-            <path d="M0 48 Q30 30 60 44{% for i in range(19) %} T{{ 120 + i * 60 }} 44{% endfor %}"
-                  fill="none" stroke="#5d7a4a" stroke-width="2.4" stroke-linecap="round"/>
-            {% for i in range(50) %}
-            <path d="{{ ivy_leaf }}" fill="{{ ivy_colors[(i * 5) % 12] }}"
-                  transform="translate({{ 12 + i * 24 }} {{ 52 if i % 2 else 38 }}) rotate({{ (150 if i % 2 else 25) + (i * 11) % 24 - 12 }}) scale({{ 0.85 + (i % 3) * 0.12 }})"/>
-            {% endfor %}
-        </svg>
-    </div>
-
-    {# fuller clusters in the bottom corners #}
-    {% for side in ["left", "right"] %}
-    <div class="cg-ivy cg-ivy-{{ side }}">
-        <svg class="cg-ivy-sway" viewBox="0 0 170 230">
-            <defs>
-                <path id="cgIvyLeaf-{{ side }}" d="M0 0 C-7 -3 -12 -11 -8 -17 C-5 -15 -2 -16 0 -23 C2 -16 5 -15 8 -17 C12 -11 7 -3 0 0 Z"/>
-            </defs>
-            <g fill="none" stroke="#5d7a4a" stroke-width="2.6" stroke-linecap="round">
-                <path d="M2 230 C18 186 8 150 36 118 S72 52 58 12"/>
-                <path d="M30 128 C60 118 96 128 124 104"/>
-                <path d="M14 182 C40 176 64 188 88 172"/>
-            </g>
-            <g>
-                {% for leaf in [(10, 200, -20, 1.1), (22, 160, 30, 0.9), (34, 122, -35, 1.0), (50, 92, 25, 0.95), (62, 58, -15, 0.85),
-                                (58, 22, 10, 0.8), (60, 124, 70, 0.9), (92, 122, 95, 0.95), (122, 106, 60, 0.85),
-                                (40, 180, 80, 0.9), (70, 182, 100, 0.85), (88, 172, 60, 0.8), (108, 118, 120, 0.8),
-                                (136, 100, 80, 0.75), (20, 214, 40, 1.0), (56, 196, 110, 0.9), (104, 168, 70, 0.8),
-                                (46, 140, -60, 0.9), (26, 100, 20, 0.8)] %}
-                <use href="#cgIvyLeaf-{{ side }}" fill="{{ ivy_colors[(loop.index0 * 7 + (2 if side == 'right' else 0)) % 12] }}"
-                     transform="translate({{ leaf[0] }} {{ leaf[1] }}) rotate({{ leaf[2] }}) scale({{ leaf[3] }})"/>
+    {% set shapes = {
+        "long": {"w": 420, "h": 160,
+                 "stem": "M0 120 C70 112 100 136 160 124 S260 84 320 96 S390 116 420 104",
+                 "branches": ["M160 124 C180 142 205 150 232 148", "M262 92 C272 66 292 52 318 46", "M90 122 C98 104 112 92 130 86"],
+                 "leaves": [(34, 116, -15, 0.8), (76, 122, 170, 0.72), (130, 86, -30, 0.7), (160, 124, 190, 0.7), (212, 106, -10, 0.78),
+                            (232, 148, 150, 0.66), (318, 46, 30, 0.68), (300, 96, 175, 0.7), (365, 108, -20, 0.72), (420, 104, 60, 0.62)]},
+        "medium": {"w": 280, "h": 120,
+                   "stem": "M0 90 C40 82 72 104 112 94 S190 66 232 74 S266 86 280 80",
+                   "branches": ["M112 94 C128 110 152 116 172 112", "M190 70 C196 52 208 42 226 38"],
+                   "leaves": [(30, 86, -20, 0.74), (74, 98, 170, 0.68), (172, 112, 160, 0.66), (198, 68, 10, 0.72),
+                              (226, 38, 25, 0.62), (252, 80, 185, 0.66), (280, 80, 70, 0.58)]},
+        "short": {"w": 170, "h": 100,
+                  "stem": "M0 75 C30 68 62 86 98 74 S146 60 170 64",
+                  "branches": ["M62 80 C72 94 88 98 104 98"],
+                  "leaves": [(28, 70, -15, 0.7), (104, 98, 150, 0.62), (130, 66, -10, 0.68), (170, 64, 60, 0.56)]}
+    } %}
+    {#
+      Placements: (shape, edge, position along that edge, width, angle, sway seconds).
+      Left/right vines are placed by "top"; bottom ones by "left" and turned to grow upward.
+    #}
+    {% for v in [("long", "left", "20%", "clamp(190px, 30vw, 440px)", 6, 11),
+                 ("short", "left", "54%", "clamp(110px, 13vw, 190px)", -14, 9),
+                 ("medium", "left", "80%", "clamp(150px, 20vw, 300px)", -34, 12),
+                 ("medium", "right", "14%", "clamp(150px, 22vw, 320px)", 8, 10),
+                 ("long", "right", "44%", "clamp(190px, 34vw, 480px)", -10, 13),
+                 ("short", "right", "74%", "clamp(110px, 14vw, 200px)", -26, 9),
+                 ("medium", "bottom", "28%", "clamp(140px, 18vw, 270px)", -76, 11),
+                 ("short", "bottom", "63%", "clamp(100px, 12vw, 180px)", -104, 10),
+                 ("short", "bottom", "88%", "clamp(100px, 11vw, 170px)", -62, 12)] %}
+    {% set sh = shapes[v[0]] %}
+    {% set ratio = sh.h / sh.w %}
+    <div class="cg-vine cg-vine-{{ v[1] }}"
+         style="width: {{ v[3] }}; {% if v[1] == 'bottom' %}left: {{ v[2] }}; bottom: calc({{ v[3] }} * {{ '%.3f' % (-0.25 * ratio) }});{% else %}top: {{ v[2] }};{% endif %}
+                transform: rotate({{ v[4] }}deg)">
+        <div class="cg-vine-sway" style="animation-duration: {{ v[5] }}s; animation-delay: -{{ loop.index * 1.7 }}s">
+            <svg viewBox="0 0 {{ sh.w }} {{ sh.h }}">
+                <g fill="none" stroke="#5d7a4a" stroke-linecap="round">
+                    <path d="{{ sh.stem }}" stroke-width="1.6"/>
+                    {% for b in sh.branches %}<path d="{{ b }}" stroke-width="1.2"/>{% endfor %}
+                </g>
+                {% set vine = loop.index %}
+                {% for leaf in sh.leaves %}
+                <path d="{{ ivy_leaf }}" fill="{{ ivy_colors[(vine * 5 + loop.index0 * 7) % 12] }}"
+                      transform="translate({{ leaf[0] }} {{ leaf[1] }}) rotate({{ leaf[2] }}) scale({{ leaf[3] }})"/>
                 {% endfor %}
-            </g>
-        </svg>
+            </svg>
+        </div>
     </div>
     {% endfor %}
 </div>

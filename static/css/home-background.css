@@ -18,14 +18,15 @@ html:has(.cg-home-scene) { background: #f7f1e4; }
         linear-gradient(180deg, #f8f3e7 0%, #f3ead8 100%);
 }
 
-/* Soft Harvard-brick texture: running-bond crimson bricks with cream mortar. */
+/* Soft Harvard-brick texture: running-bond crimson bricks (varied shades) with cream mortar. */
 .cg-home-bricks {
     position: absolute;
     inset: 0;
-    opacity: 0.085;
-    /* crimson-leaning bricks (a few shades around Harvard crimson #A51C30) with light cream mortar */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cg stroke='%23fbf4e4' stroke-width='2'%3E%3Crect x='0' y='0' width='32' height='16' fill='%23a51c30'/%3E%3Crect x='32' y='0' width='32' height='16' fill='%23952030'/%3E%3Crect x='-16' y='16' width='32' height='16' fill='%239c2a2c'/%3E%3Crect x='16' y='16' width='32' height='16' fill='%23ad2638'/%3E%3Crect x='48' y='16' width='32' height='16' fill='%239c2a2c'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 64px 32px;
+    opacity: 0.12;
+    /* Harvard crimson (#A51C30) bricks, each a slightly different shade so the wall
+       isn't flat, with light cream mortar */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='32'%3E%3Cg stroke='%23fbf4e4' stroke-width='2'%3E%3Crect x='0' y='0' width='32' height='16' fill='%23a51c30'/%3E%3Crect x='32' y='0' width='32' height='16' fill='%239a1a2c'/%3E%3Crect x='64' y='0' width='32' height='16' fill='%23ad2234'/%3E%3Crect x='96' y='0' width='32' height='16' fill='%23a01e2e'/%3E%3Crect x='-16' y='16' width='32' height='16' fill='%23b02536'/%3E%3Crect x='16' y='16' width='32' height='16' fill='%23a51c30'/%3E%3Crect x='48' y='16' width='32' height='16' fill='%239c1b2d'/%3E%3Crect x='80' y='16' width='32' height='16' fill='%23a82032'/%3E%3Crect x='112' y='16' width='32' height='16' fill='%23b02536'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 128px 32px;
 }
 
 /* ---------- Floating logo tiles ---------- */
@@ -72,71 +73,36 @@ html:has(.cg-home-scene) { background: #f7f1e4; }
     97%  { opacity: 0; }   /* and back at the second */
 }
 
-/* ---------- Leaves: fewer and slower than on the river ---------- */
+/* ---------- Leaves ---------- */
+/* Size, speed and delay are set per leaf in the partial; just keep them soft. */
 .cg-home-scene .cg-leaf svg { opacity: 0.6; }
-.cg-home-scene .cg-leaf-1 { animation-duration: 38s; animation-delay: 3s; }
-.cg-home-scene .cg-leaf-2 { animation-duration: 46s; animation-delay: 17s; }
-.cg-home-scene .cg-leaf-3 { animation-duration: 42s; animation-delay: 29s; }
-.cg-home-scene .cg-leaf-4 { animation-duration: 50s; animation-delay: 9s; }
 
-/* ---------- Ivy framing the edges ---------- */
-/* Vines climbing the sides. Height sets the size; the width follows the drawing. */
-.cg-ivy-side {
+/* ---------- Ivy creeping in from the edges ---------- */
+/* Each vine is rotated around its root, the point where it meets the edge
+   (left edge: 0 75%, right edge: 100% 75%, where the mirrored root ends up). */
+.cg-vine {
     position: absolute;
-    bottom: 0;
-    height: 72vh;
-    opacity: 0.4;
+    opacity: 0.42;
+    transform-origin: 0 75%;
 }
-.cg-ivy-side svg { display: block; height: 100%; width: auto; }
-.cg-ivy-side-left  { left: -8px; }
-.cg-ivy-side-right { right: -8px; transform: scaleX(-1); }
-.cg-ivy-side .cg-ivy-sway { transform-origin: 30% 100%; animation-duration: 11s; }
-.cg-ivy-side-right .cg-ivy-sway { animation-delay: -6s; }
+.cg-vine-left   { left: -4px; }
+.cg-vine-right  { right: -4px; transform-origin: 100% 75%; }
+.cg-vine-bottom { transform-origin: 0 75%; }
+.cg-vine svg { display: block; width: 100%; height: auto; }
+.cg-vine-right svg { transform: scaleX(-1); }      /* mirrored, so it grows leftward */
 
-/* A vine running along the bottom edge; it drifts very slightly up and down. */
-.cg-ivy-bottom {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -4px;
-    height: clamp(40px, 6vh, 60px);
-    opacity: 0.38;
+/* A slow sway around the same root. */
+.cg-vine-sway {
+    transform-origin: 0 75%;
+    animation: cg-ivy-sway 11s ease-in-out infinite alternate;
 }
-.cg-ivy-drift {
-    display: block;
-    width: 100%;
-    height: 100%;
-    animation: cg-ivy-drift 8s ease-in-out infinite alternate;
-}
-@keyframes cg-ivy-drift {
-    from { transform: translateY(0); }
-    to   { transform: translateY(3px); }
+.cg-vine-right .cg-vine-sway { transform-origin: 100% 75%; }
+@keyframes cg-ivy-sway {
+    from { transform: rotate(-1.4deg); }
+    to   { transform: rotate(1.4deg); }
 }
 @media (max-width: 600px) {
-    .cg-ivy-side { height: 50vh; opacity: 0.32; }
-}
-
-/* Fuller clusters in the bottom corners */
-.cg-ivy {
-    position: absolute;
-    bottom: -6px;
-    width: clamp(100px, 15vw, 190px);
-    opacity: 0.38;
-}
-.cg-ivy-left  { left: -6px; }
-.cg-ivy-right { right: -6px; transform: scaleX(-1); }   /* mirrored copy */
-.cg-ivy-sway {
-    display: block;
-    width: 100%;
-    height: auto;
-    transform-box: fill-box;
-    transform-origin: 0% 100%;           /* sways from the corner it grows out of */
-    animation: cg-ivy-sway 9s ease-in-out infinite alternate;
-}
-.cg-ivy-right .cg-ivy-sway { animation-delay: -4s; }
-@keyframes cg-ivy-sway {
-    from { transform: rotate(-1.6deg); }
-    to   { transform: rotate(1.6deg); }
+    .cg-vine { opacity: 0.34; }
 }
 
 /* ---------- Page sections over the background ---------- */
