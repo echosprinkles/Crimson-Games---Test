@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block title %}Log In{% endblock %}
+
+{% block main %}
+<section class="auth">
+  <div class="auth-card">
+    <h1>Log in</h1>
+    <p class="auth-sub">Save your scores and climb the leaderboard.</p>
+
+    <form method="post" novalidate>
+      <label for="identifier">Email or username</label>
+      <input id="identifier" name="identifier" type="text" value="{{ identifier }}"
+             autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <button type="submit" class="btn-primary">Log In</button>
+    </form>
+
+    <p class="auth-switch">
+      New to Crimson Games?
+      <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

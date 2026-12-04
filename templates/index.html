@@ -1,80 +1,53 @@
 {% extends "layout.html" %}
 
-{% block full_title %}Crimson Games{% endblock %}
+{% block title %}Daily Harvard Games{% endblock %}
 
 {% block head %}
-  <link rel="icon" href="{{ url_for('static', filename='crests/crimson_games_logo.png') }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home-background.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home-background.css') }}">
 {% endblock %}
 
 {# The homepage gets its own calm background instead of the river (Yardle and Crillion keep the river). #}
 {% block background %}{% include "partials/home_background.html" %}{% endblock %}
 
-{% block header %}
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Crimson Games home">
-      <img src="{{ url_for('static', filename='images/crimson-games-logo.png') }}" alt="Crimson Games">
-    </a>
-    <nav class="links">
-      <a href="#games">Our Games</a>
-      <a href="#about">About</a>
-      <a href="#">Leaderboard</a>
-      <a href="#" class="login">Log In</a>
-    </nav>
-  </header>
-{% endblock %}
-
 {% block main %}
-    <section class="hero">
-      <div class="tiles" aria-hidden="true">
-        {% for h in houses %}
-        <div class="tile t{{ loop.index }}" style="--i: {{ loop.index }}">
-          <img src="{{ url_for('static', filename='crests/' ~ h ~ '.png') }}" alt="">
-        </div>
-        {% endfor %}
-      </div>
+<section class="hero">
+  <div class="tiles" aria-hidden="true">
+    {% for h in houses %}
+    <div class="tile t{{ loop.index }}" style="--i: {{ loop.index }}">
+      <img src="{{ url_for('static', filename='crests/' ~ h ~ '.png') }}" alt="">
+    </div>
+    {% endfor %}
+  </div>
 
-      <div class="intro">
-        <div class="cg-intro-card">
-          <h1>Games</h1>
-          <p class="lead">
-            Since the launch of The Crimson in 1842, Harvard has loved a good
-            puzzle. Crimson Games brings engaging word and logic games to the
-            Yard every day.
-          </p>
-        </div>
-      </div>
-    </section>
+  <div class="intro">
+    <div class="cg-intro-card">
+      <h1>Games</h1>
+      <p class="lead">
+        Since the launch of The Crimson in 1842, Harvard has loved a good
+        puzzle. Crimson Games brings engaging word and logic games to the
+        Yard every day.
+      </p>
+    </div>
+  </div>
+</section>
 
-    <section class="daily" id="games">
-      <div class="section-head">
-        <span class="eyebrow">New puzzles every day at midnight</span>
-        <h2>Our Daily Games</h2>
-      </div>
+<section class="daily" id="games">
+  <div class="section-head">
+    <span class="eyebrow">New puzzles every day at midnight</span>
+    <h2>Our Daily Games</h2>
+  </div>
 
-      <div class="grid">
-        {% for game in games %}
-        <a class="game g{{ loop.index }}" href="{{ game.url }}">
-          <div class="icon">
-            <img src="{{ url_for('static', filename='crests/' ~ game.crest) }}" alt="">
-          </div>
-          <h3>{{ game.name }}</h3>
-          <p>{{ game.desc }}</p>
-          <span class="play">Play</span>
-        </a>
-        {% endfor %}
+  <div class="grid">
+    {% for game in games %}
+    <a class="game g{{ loop.index }}" href="{{ game.url }}">
+      <div class="icon">
+        <img src="{{ url_for('static', filename='crests/' ~ game.crest) }}" alt="">
       </div>
-    </section>
-{% endblock %}
-
-{% block footer %}
-  <footer id="about">
-    <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
-    <p>A fan project inspired by Harvard traditions. Not affiliated with
-    Harvard University or The Harvard Crimson.</p>
-  </footer>
+      <h3>{{ game.name }}</h3>
+      <p>{{ game.desc }}</p>
+      <span class="play">Play</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

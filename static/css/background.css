@@ -1,7 +1,7 @@
 /*
  * Shared site styles for every Crimson Games page:
  *   1. the animated Charles River background (templates/partials/background.html)
- *   2. the top bar with the logo (templates/layout.html)
+ *   2. the top bar and footer over the river (markup in templates/layout.html)
  *   3. the page-load entrance animation and reduced-motion rules
  *
  * Performance: everything that moves animates only `transform` or `opacity`,
@@ -234,24 +234,28 @@ body {
 }
 
 /* ==========================================================================
-   2. SHARED TOP BAR WITH THE LOGO
+   2. TOP BAR AND FOOTER OVER THE RIVER
+   The header and footer come from layout.html (styled in style.css). On pages
+   with the river scene (the games, login, leaderboard) they get a light frosted
+   band so they read clearly over the sky and water; the homepage keeps its look.
    ========================================================================== */
-.cg-topbar {
-    display: flex;
-    align-items: center;
-    padding: 0.5rem 1rem;
+.cg-scene:not(.cg-home-scene) ~ .topbar {
+    max-width: none;
+    padding: 0.5rem 1.5rem;
     background: rgba(255, 255, 255, 0.62);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(165, 28, 48, 0.15);
 }
-.cg-brand { display: inline-flex; border-radius: 6px; transition: transform 0.15s ease; }
-.cg-brand img { display: block; height: 50px; width: auto; }
-@media (hover: hover) { .cg-brand:hover { transform: translateY(-1px); } }
-.cg-brand:focus-visible { outline: 3px solid #e0b341; outline-offset: 3px; }
-@media (max-width: 600px) {
-    .cg-topbar { padding: 0.4rem 0.75rem; }
-    .cg-brand img { height: 36px; }
+.cg-scene:not(.cg-home-scene) ~ .topbar .brand img { height: 50px; }
+.cg-scene:not(.cg-home-scene) ~ footer {
+    background: rgba(255, 253, 247, 0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+@media (max-width: 700px) {
+    .cg-scene:not(.cg-home-scene) ~ .topbar { padding: 0.4rem 0.9rem; }
+    .cg-scene:not(.cg-home-scene) ~ .topbar .brand img { height: 36px; }
 }
 
 /* Shared "glass card" look for game content sitting on the scene. */

@@ -1,39 +1,67 @@
 <!DOCTYPE html>
 {#
   Shared layout for every Crimson Games page.
+  Header links are plain paths (not url_for) so a game's tests can render this
+  page with only that game's Blueprint loaded.
 
   Blocks a page can fill or override:
-    title       page name, shown as "Crimson Games: <title>" (or override full_title)
-    head        extra <head> tags (fonts, stylesheets)
+    title       page name, shown as "<title> · Crimson Games"
+    head        extra <head> tags (e.g. a page's own stylesheet)
     background  the animated scene behind the page. Default: the Charles River
                 (partials/background.html). The homepage swaps in its own.
-    header      the top bar. Default: the logo, linking to the homepage.
     main        the page content
-    footer      optional footer
 #}
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block full_title %}Crimson Games: {% block title %}{% endblock %}{% endblock %}</title>
-    {% block head %}{% endblock %}
-    {# After the page's own CSS on purpose: it makes body transparent so the fixed scene shows through. #}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/background.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Crimson Games</title>
+  <link rel="icon" href="{{ url_for('static', filename='crests/crimson_games_logo.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800;900&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+  {# After style.css on purpose: it makes body transparent so the fixed scene shows through. #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/background.css') }}">
 </head>
 <body>
-    {% block background %}{% include "partials/background.html" %}{% endblock %}
+  {% block background %}{% include "partials/background.html" %}{% endblock %}
 
-    {% block header %}
-    <header class="cg-topbar">
-        <a class="cg-brand" href="/">
-            <img src="{{ url_for('static', filename='images/crimson-games-logo.png') }}"
-                 alt="Crimson Games" width="128" height="50">
-        </a>
-    </header>
-    {% endblock %}
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Crimson Games home">
+      <img src="{{ url_for('static', filename='images/crimson-games-logo.png') }}" alt="Crimson Games">
+    </a>
+    <nav class="links">
+      <a href="/#games">Our Games</a>
+      <a href="/leaderboard">Leaderboard</a>
+      {% if g.user %}
+        <span class="who">Hi, {{ g.user.username }}</span>
+        <form action="/logout" method="post" class="inline">
+          <button type="submit" class="login">Log Out</button>
+        </form>
+      {% else %}
+        <a href="/login?next={{ request.path|urlencode }}" class="login">Log In</a>
+      {% endif %}
+    </nav>
+  </header>
 
-    <main class="cg-main">{% block main %}{% endblock %}</main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes" role="status">
+      {% for category, msg in messages %}
+        <p class="flash {{ category }}">{{ msg }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
 
-    {% block footer %}{% endblock %}
+  <main class="cg-main">{% block main %}{% endblock %}</main>
+
+  <footer>
+    <img src="{{ url_for('static', filename='crests/crimson_games_logo.png') }}" alt="Crimson Games">
+    <p>A fan project inspired by Harvard traditions. Not affiliated with
+    Harvard University or The Harvard Crimson.</p>
+  </footer>
 </body>
 </html>
