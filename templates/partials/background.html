@@ -4,8 +4,9 @@
 
   Everything is original inline SVG; all motion is CSS (transform/opacity only)
   and switches off for prefers-reduced-motion. aria-hidden: it's decoration.
-  Layers, back to front: sky + clouds, far sailboat, riverbank skyline
-  (brick Houses, towers, a steeple, an arched footbridge), the river with
+  Layers, back to front: sky + clouds, far sailboat, Harvard's riverfront
+  (Eliot, Lowell and Dunster Houses, Memorial Church, Weeks Footbridge,
+  a boathouse, autumn trees), the river with
   waves and sparkles, ducks, rowing shells, falling leaves, and a soft veil
   that keeps it calm.
 #}
@@ -22,80 +23,189 @@
     </svg>
     {% endfor %}
 
-    {# ---- Riverbank skyline (stylized; towers sit near the middle so phones see them) ---- #}
+    {#
+      ---- Harvard's riverfront, seen from across the Charles ----
+      Stylized and flat. Three depth layers: far (hazy), middle, near (most saturated).
+      Left to right: Eliot House, Weeks Footbridge, Lowell House (behind),
+      Dunster House (center, the tallest, so phones always see it),
+      Memorial Church's steeple behind the Houses, and a boathouse.
+      The viewBox is 1600 x 260; "slice" crops the sides on narrow screens.
+    #}
     <svg class="cg-skyline" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice">
         <defs>
-            <pattern id="cgWindows" width="18" height="22" patternUnits="userSpaceOnUse">
-                <rect x="6" y="6" width="6" height="9" rx="1" fill="#f4e8d6" opacity="0.6"/>
+            {# rows of small cream windows; a different size per layer so far ones look smaller #}
+            <pattern id="cgWinNear" width="16" height="20" patternUnits="userSpaceOnUse">
+                <rect x="5" y="5" width="6" height="9" fill="#f3e4c8" opacity="0.85"/>
+                <rect x="4" y="14" width="8" height="1.2" fill="#fbf6ec" opacity="0.8"/>
+            </pattern>
+            <pattern id="cgWinMid" width="14" height="18" patternUnits="userSpaceOnUse">
+                <rect x="4" y="4" width="5" height="8" fill="#f1e5d0" opacity="0.75"/>
+            </pattern>
+            <pattern id="cgWinFar" width="12" height="15" patternUnits="userSpaceOnUse">
+                <rect x="4" y="4" width="4" height="6" fill="#f0e8da" opacity="0.6"/>
             </pattern>
             <pattern id="cgRail" width="10" height="8" patternUnits="userSpaceOnUse">
                 <rect x="0" y="0" width="2" height="8" fill="#efe6d8"/>
             </pattern>
         </defs>
-        {# trees behind the Houses #}
-        <g fill="#93ab95" opacity="0.6">
-            <circle cx="40" cy="236" r="26"/><circle cx="150" cy="232" r="30"/><circle cx="380" cy="238" r="24"/>
-            <circle cx="560" cy="234" r="28"/><circle cx="840" cy="236" r="26"/><circle cx="1100" cy="232" r="30"/>
-            <circle cx="1340" cy="236" r="26"/><circle cx="1520" cy="232" r="30"/>
+
+        {# ================= FAR LAYER: hazy, pale, small ================= #}
+        <g opacity="0.5">
+            <g fill="#c8a698">
+                <rect x="0" y="192" width="190" height="56"/><rect x="150" y="202" width="120" height="46"/>
+                <rect x="1180" y="196" width="120" height="52"/><rect x="1430" y="188" width="170" height="60"/>
+            </g>
+            <g fill="url(#cgWinFar)">
+                <rect x="6" y="198" width="178" height="46"/><rect x="1436" y="194" width="158" height="50"/>
+            </g>
         </g>
-        {# brick buildings #}
-        <g fill="#b9826f">
-            <rect x="70" y="172" width="150" height="80"/>
-            <polygon points="225,152 282,122 340,152 340,252 225,252"/>
-            <rect x="410" y="162" width="200" height="90"/>
-            <rect x="560" y="178" width="120" height="74"/>
-            <rect x="722" y="166" width="170" height="86"/>
-            <rect x="880" y="172" width="150" height="80"/>
-            <polygon points="1030,156 1100,124 1170,156 1170,252 1030,252"/>
-            <rect x="1170" y="178" width="60" height="74"/>
-            <rect x="1270" y="166" width="180" height="86"/>
-            <rect x="1450" y="182" width="150" height="70"/>
+        {# Memorial Church: the white steeple rising behind the Houses #}
+        <g opacity="0.78" fill="#f3efe7" stroke="#d6ccbd" stroke-width="1">
+            <rect x="992" y="146" width="40" height="102"/>
+            <rect x="998" y="118" width="28" height="30"/>
+            <rect x="1003" y="96" width="18" height="24"/>
+            <polygon points="1003,96 1012,30 1021,96"/>
+            <rect x="1005" y="126" width="5" height="12" rx="2.5" fill="#b9ad9d" stroke="none"/>
+            <rect x="1014" y="126" width="5" height="12" rx="2.5" fill="#b9ad9d" stroke="none"/>
+            <circle cx="1012" cy="108" r="3.2" fill="#c9a24a" stroke="none"/>
         </g>
-        {# darker roof lines #}
-        <g fill="#8a5e52">
-            <rect x="66" y="166" width="158" height="8"/><rect x="406" y="156" width="208" height="8"/>
-            <rect x="718" y="160" width="178" height="8"/><rect x="876" y="166" width="158" height="8"/>
-            <rect x="1266" y="160" width="188" height="8"/><rect x="1446" y="176" width="158" height="8"/>
+        {# hazy trees between the far layer and the Houses #}
+        <g fill="#c9a983" opacity="0.55">
+            <circle cx="960" cy="214" r="22"/><circle cx="1060" cy="210" r="26"/><circle cx="1140" cy="216" r="20"/>
+            <circle cx="40" cy="216" r="22"/><circle cx="1500" cy="214" r="24"/>
         </g>
-        {# windows #}
-        <g fill="url(#cgWindows)">
-            <rect x="76" y="180" width="140" height="66"/><rect x="236" y="160" width="96" height="86"/>
-            <rect x="416" y="170" width="190" height="76"/><rect x="728" y="176" width="160" height="70"/>
-            <rect x="886" y="180" width="140" height="66"/><rect x="1040" y="162" width="124" height="84"/>
-            <rect x="1276" y="176" width="170" height="70"/><rect x="1456" y="190" width="140" height="56"/>
+
+        {# ================= MIDDLE LAYER ================= #}
+        <g opacity="0.84">
+            {# Eliot House: long brick range with a tall, slender tower and cupola #}
+            <polygon points="186,178 200,168 432,168 446,178" fill="#946456"/>
+            <rect x="190" y="178" width="252" height="70" fill="#b47c6a"/>
+            <rect x="190" y="178" width="252" height="2.5" fill="#f2ebdf"/>
+            <rect x="190" y="198" width="252" height="1.2" fill="#f2ebdf" opacity="0.8"/>
+            <rect x="196" y="184" width="240" height="62" fill="url(#cgWinMid)"/>
+            <rect x="302" y="104" width="26" height="66" fill="#ad7462"/>
+            <rect x="299" y="100" width="32" height="5" fill="#f2ebdf"/>
+            <rect x="303" y="84" width="24" height="17" fill="#f2ebdf"/>
+            <g fill="#8a7a6c"><rect x="307" y="88" width="5" height="10" rx="2.5"/><rect x="318" y="88" width="5" height="10" rx="2.5"/></g>
+            <rect x="307" y="72" width="16" height="13" fill="#f2ebdf"/>
+            <path d="M306 73 Q315 56 324 73 Z" fill="#7f9c92"/>
+            <line x1="315" y1="60" x2="315" y2="44" stroke="#6d5d52" stroke-width="1.5"/>
+            <circle cx="315" cy="43" r="2" fill="#c9a24a"/>
+
+            {# Lowell House: brick range with its bell tower and blue dome #}
+            <polygon points="466,180 480,168 722,168 736,180" fill="#946456"/>
+            <rect x="470" y="180" width="262" height="68" fill="#b98270"/>
+            <rect x="470" y="180" width="262" height="2.5" fill="#f2ebdf"/>
+            <rect x="476" y="186" width="250" height="60" fill="url(#cgWinMid)"/>
+            <rect x="584" y="110" width="32" height="60" fill="#b07866"/>
+            <rect x="580" y="106" width="40" height="5" fill="#f2ebdf"/>
+            <rect x="586" y="84" width="28" height="23" fill="#f2ebdf"/>
+            <g fill="#8a7a6c"><rect x="590" y="89" width="5" height="12" rx="2.5"/><rect x="597.5" y="89" width="5" height="12" rx="2.5"/><rect x="605" y="89" width="5" height="12" rx="2.5"/></g>
+            <rect x="590" y="78" width="20" height="7" fill="#f2ebdf"/>
+            <path d="M587 80 Q600 50 613 80 Z" fill="#6f92b3"/>
+            <rect x="598" y="48" width="4" height="8" fill="#f2ebdf"/>
+            <circle cx="600" cy="46" r="2" fill="#c9a24a"/>
+
+            {# more Houses to the right of Dunster (in front of the church) #}
+            <polygon points="926,186 940,176 1196,176 1210,186" fill="#946456"/>
+            <rect x="930" y="186" width="276" height="62" fill="#b47c6a"/>
+            <rect x="930" y="186" width="276" height="2.5" fill="#f2ebdf"/>
+            <rect x="936" y="192" width="264" height="54" fill="url(#cgWinMid)"/>
+
+            {# a few windows that softly glow on and off (they line up with the window pattern) #}
+            {% for w in [(214, 202, 0), (368, 220, 4.5), (508, 202, 2), (648, 220, 7), (704, 202, 9.5), (970, 202, 3.5), (1096, 220, 6)] %}
+            <rect class="cg-glow" x="{{ w[0] }}" y="{{ w[1] }}" width="5" height="8" fill="#ffdc8f" style="animation-delay: -{{ w[2] }}s"/>
+            {% endfor %}
         </g>
-        {# Tower with a white belfry and a blue dome #}
-        <rect x="680" y="92" width="40" height="160" fill="#ad7663"/>
-        <rect x="676" y="70" width="48" height="24" fill="#ece3d4"/>
-        <g fill="#8a7a6c"><rect x="684" y="76" width="7" height="13" rx="3"/><rect x="696" y="76" width="7" height="13" rx="3"/><rect x="708" y="76" width="7" height="13" rx="3"/></g>
-        <path d="M678 70 Q700 34 722 70 Z" fill="#8fa6b5"/>
-        <line x1="700" y1="44" x2="700" y2="24" stroke="#6d5d52" stroke-width="2"/>
-        <circle cx="700" cy="22" r="3" fill="#c9a24a"/>
-        {# Tower with a red-capped cupola #}
-        <rect x="944" y="102" width="34" height="150" fill="#a96f5d"/>
-        <rect x="946" y="86" width="30" height="18" fill="#efe7da"/>
-        <path d="M946 86 Q961 56 976 86 Z" fill="#a85a4d"/>
-        <line x1="961" y1="62" x2="961" y2="44" stroke="#6d5d52" stroke-width="2"/>
-        {# Slender white steeple #}
-        <g fill="#ece5d9" stroke="#cbbca9" stroke-width="1">
-            <rect x="1215" y="152" width="50" height="100"/>
-            <rect x="1225" y="120" width="30" height="34"/>
-            <rect x="1231" y="98" width="18" height="24"/>
-            <polygon points="1231,98 1240,36 1249,98"/>
-        </g>
-        {# grassy bank #}
-        <rect x="0" y="248" width="1600" height="12" fill="#8fa48a"/>
-        {# Arched brick footbridge with white trim and lamps #}
+
+        {# ================= NEAR LAYER: largest, most saturated ================= #}
+        {# Dunster House: Georgian brick with its tall clock tower and red dome #}
         <g>
-            <rect x="280" y="206" width="380" height="8" fill="url(#cgRail)"/>
-            <rect x="276" y="213" width="388" height="9" fill="#efe6d8"/>
-            <path fill="#b27b66" fill-rule="evenodd"
-                  d="M280 222 H660 V262 H280 Z
-                     M292 262 C292 234 400 234 400 262 Z
-                     M412 262 C412 228 528 228 528 262 Z
-                     M540 262 C540 234 648 234 648 262 Z"/>
-            <g stroke="#6d5d52" stroke-width="2"><line x1="300" y1="206" x2="300" y2="190"/><line x1="470" y1="206" x2="470" y2="188"/><line x1="640" y1="206" x2="640" y2="190"/></g>
-            <g fill="#f6e7c2"><circle cx="300" cy="188" r="3.5"/><circle cx="470" cy="186" r="3.5"/><circle cx="640" cy="188" r="3.5"/></g>
+            {# wings #}
+            <rect x="650" y="198" width="54" height="50" fill="#a55a47"/>
+            <rect x="906" y="198" width="54" height="50" fill="#a55a47"/>
+            <rect x="650" y="198" width="54" height="2.5" fill="#f5efe4"/><rect x="906" y="198" width="54" height="2.5" fill="#f5efe4"/>
+            {# main block with a hipped roof #}
+            <polygon points="676,180 694,164 916,164 934,180" fill="#7c4436"/>
+            <rect x="680" y="180" width="250" height="68" fill="#ac5e4a"/>
+            <rect x="680" y="180" width="250" height="3" fill="#f5efe4"/>
+            <rect x="680" y="210" width="250" height="1.5" fill="#f5efe4" opacity="0.85"/>
+            <rect x="686" y="186" width="238" height="60" fill="url(#cgWinNear)"/>
+            <rect x="656" y="204" width="44" height="42" fill="url(#cgWinNear)"/>
+            <rect x="910" y="204" width="44" height="42" fill="url(#cgWinNear)"/>
+            {# white doorway with a pediment #}
+            <polygon points="795,224 805,216 815,224" fill="#f5efe4"/>
+            <rect x="798" y="224" width="14" height="24" fill="#f5efe4"/><rect x="801" y="228" width="8" height="20" fill="#6b4a3e"/>
+            {# the tower: brick base, white clock stage, brick stage, white drum, red dome, lantern #}
+            <rect x="785" y="108" width="40" height="60" fill="#a65541"/>
+            <rect x="781" y="104" width="48" height="5" fill="#f5efe4"/>
+            <rect x="787" y="80" width="36" height="25" fill="#f5efe4"/>
+            <circle cx="805" cy="92.5" r="8" fill="#fbf8f1" stroke="#6d5d52" stroke-width="1.2"/>
+            <line x1="805" y1="92.5" x2="805" y2="87" stroke="#3a2f2a" stroke-width="1.2"/>
+            <line x1="805" y1="92.5" x2="809" y2="94" stroke="#3a2f2a" stroke-width="1.2"/>
+            <rect x="791" y="66" width="28" height="15" fill="#a65541"/>
+            <rect x="789" y="64" width="32" height="3" fill="#f5efe4"/>
+            <g fill="#f3e4c8"><rect x="795" y="70" width="4" height="8" rx="2"/><rect x="803" y="70" width="4" height="8" rx="2"/><rect x="811" y="70" width="4" height="8" rx="2"/></g>
+            <rect x="794" y="58" width="22" height="7" fill="#f5efe4"/>
+            <path d="M791 60 Q805 26 819 60 Z" fill="#b23b2e"/>
+            <rect x="802" y="24" width="6" height="10" fill="#f5efe4"/>
+            <line x1="805" y1="24" x2="805" y2="6" stroke="#5a4a40" stroke-width="1.4"/>
+            {# a small crimson flag that waves (see .cg-flag in background.css) #}
+            <path class="cg-flag" d="M805.6 6.5 Q815 4.5 824 7.5 L824 15.5 Q815 12.5 805.6 14.5 Z" fill="#a51c30"/>
+            {% for w in [(709, 205, 1), (853, 225, 5.5), (901, 205, 8), (757, 225, 11), (661, 225, 3)] %}
+            <rect class="cg-glow" x="{{ w[0] }}" y="{{ w[1] }}" width="6" height="9" fill="#ffdc8f" style="animation-delay: -{{ w[2] }}s"/>
+            {% endfor %}
+        </g>
+
+        {# Boathouse on the bank: brick, steep pitched roof, a little cupola, boat-bay doors #}
+        <g>
+            <rect x="1262" y="204" width="160" height="44" fill="#a95f4b"/>
+            <polygon points="1252,206 1342,166 1432,206" fill="#6f625a"/>
+            <polyline points="1252,206 1342,166 1432,206" fill="none" stroke="#f5efe4" stroke-width="2.5"/>
+            <rect x="1336" y="152" width="12" height="16" fill="#f5efe4"/>
+            <polygon points="1333,153 1342,144 1351,153" fill="#6f625a"/>
+            <circle cx="1342" cy="190" r="6" fill="#f5efe4"/>
+            <g fill="#5c4a42">
+                <path d="M1274 248 V228 Q1290 216 1306 228 V248 Z"/>
+                <path d="M1326 248 V228 Q1342 216 1358 228 V248 Z"/>
+                <path d="M1378 248 V228 Q1394 216 1410 228 V248 Z"/>
+            </g>
+            <rect x="1244" y="246" width="196" height="4" fill="#8b7b6b"/>
+        </g>
+
+        {# grassy bank #}
+        <rect x="0" y="248" width="1600" height="12" fill="#97a585"/>
+
+        {#
+          Autumn trees along the bank, partly hiding the bases of the buildings.
+          Each one sways a little from its trunk (.cg-tree in background.css).
+          (x, crown radius, main color, second color, animation delay)
+        #}
+        {% for t in [(28, 18, "#c9853f", "#b0503d", 0), (96, 22, "#b0453c", "#d2a04a", 1.4), (168, 16, "#d6a748", "#c9853f", 2.6),
+                     (232, 20, "#c9853f", "#a85a3a", 0.8), (300, 15, "#b0453c", "#c9853f", 3.1), (420, 19, "#d6a748", "#b0453c", 1.9),
+                     (540, 17, "#a85a3a", "#d6a748", 0.4), (660, 18, "#c9853f", "#b0453c", 2.2), (742, 15, "#d6a748", "#a85a3a", 3.6),
+                     (872, 16, "#b0453c", "#c9853f", 1.1), (948, 19, "#c9853f", "#d6a748", 2.9), (1046, 21, "#b0453c", "#d6a748", 0.2),
+                     (1130, 17, "#d6a748", "#a85a3a", 1.7), (1208, 20, "#a85a3a", "#c9853f", 3.3), (1462, 20, "#c9853f", "#b0453c", 0.9),
+                     (1530, 16, "#d6a748", "#b0453c", 2.4), (1588, 21, "#b0453c", "#c9853f", 1.5)] %}
+        <g class="cg-tree" style="animation-delay: -{{ t[4] }}s">
+            <rect x="{{ t[0] - 1.5 }}" y="236" width="3" height="14" fill="#6b4a3a"/>
+            <circle cx="{{ t[0] }}" cy="{{ 240 - t[1] }}" r="{{ t[1] }}" fill="{{ t[2] }}"/>
+            <circle cx="{{ t[0] - t[1] * 0.55 }}" cy="{{ 244 - t[1] * 0.6 }}" r="{{ t[1] * 0.62 }}" fill="{{ t[3] }}"/>
+            <circle cx="{{ t[0] + t[1] * 0.6 }}" cy="{{ 245 - t[1] * 0.55 }}" r="{{ t[1] * 0.58 }}" fill="{{ t[2] }}" opacity="0.9"/>
+        </g>
+        {% endfor %}
+
+        {# Weeks Footbridge: low brick bridge, three arches, white balustrade and lamps (in front of everything) #}
+        <g>
+            <rect x="370" y="210" width="290" height="8" fill="url(#cgRail)"/>
+            <rect x="366" y="217" width="298" height="7" fill="#efe6d8"/>
+            <path fill="#a65c48" fill-rule="evenodd"
+                  d="M370 224 H660 V262 H370 Z
+                     M380 262 C380 238 462 238 462 262 Z
+                     M474 262 C474 232 556 232 556 262 Z
+                     M568 262 C568 238 650 238 650 262 Z"/>
+            <g stroke="#6d5d52" stroke-width="2"><line x1="388" y1="210" x2="388" y2="196"/><line x1="515" y1="210" x2="515" y2="194"/><line x1="642" y1="210" x2="642" y2="196"/></g>
+            <g fill="#f6e7c2"><circle cx="388" cy="194" r="3.5"/><circle cx="515" cy="192" r="3.5"/><circle cx="642" cy="194" r="3.5"/></g>
         </g>
     </svg>
 
