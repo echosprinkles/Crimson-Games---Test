@@ -1,0 +1,251 @@
+/*
+ * Crillion styles. Everything is scoped under .crillion so it can't clash
+ * with the shared layout or the other games. All graphics are original
+ * (CSS + inline SVG), with no Harvard shield, logo or wordmark.
+ */
+.crillion {
+    /* ---- Palette ---- */
+    --cr-crimson: #a51c30;        /* Harvard crimson: primary */
+    --cr-crimson-dark: #7a1424;
+    --cr-crimson-deep: #5c0f1b;   /* timer in the last 5 seconds */
+    --cr-paper: #faf6ec;          /* warm ivory background */
+    --cr-card: #fffdf7;
+    --cr-line: #e6dccb;
+    --cr-ink: #2b2b2b;            /* deep charcoal text */
+    --cr-muted: #6b645c;
+    --cr-gold: #b8963e;           /* muted gold highlights */
+    --cr-river: #5d7f93;
+    --cr-river-light: #8fadbd;
+
+    /* ---- Tier colors (match the share emoji ⬜🟨🟧🟥💎) ---- */
+    --tier-tourist: #e4ded2;
+    --tier-first_year: #ecc94b;
+    --tier-concentrator: #e2873a;
+    --tier-thesis: var(--cr-crimson);
+    --tier-crillion: #5fb3c9;
+    --tier-miss: #b9b2a8;
+
+    --cr-serif: "EB Garamond", Garamond, Georgia, "Times New Roman", serif;
+    --cr-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 1rem 2.5rem;
+    color: var(--cr-ink);
+    font-family: var(--cr-sans);
+    background: var(--cr-paper);
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+.crillion *, .crillion *::before, .crillion *::after { box-sizing: border-box; }
+/* Paint the whole page ivory while Crillion is on it (browsers without :has just keep the layout's background). */
+body:has(.crillion) { background: var(--cr-paper); }
+
+/* ---------- Brick band: a faint, original Harvard-brick texture (inline SVG tile) ---------- */
+.cr-bricks {
+    height: 22px;
+    margin: 0 -1rem;
+    opacity: 0.55;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cg stroke='%23efe4d3' stroke-width='1.2'%3E%3Crect x='0' y='0' width='16' height='8' fill='%23a3452f'/%3E%3Crect x='16' y='0' width='16' height='8' fill='%23964029'/%3E%3Crect x='-8' y='8' width='16' height='8' fill='%23984330'/%3E%3Crect x='8' y='8' width='16' height='8' fill='%23ab4b33'/%3E%3Crect x='24' y='8' width='16' height='8' fill='%23984330'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 32px 16px;
+    border-bottom: 3px solid var(--cr-crimson);
+}
+
+/* ---------- Header ---------- */
+.cr-header { text-align: center; padding-top: 0.75rem; }
+.cr-header h1 {
+    font-family: var(--cr-serif);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 11vw, 3.2rem);
+    letter-spacing: 0.02em;
+    color: var(--cr-crimson);
+    margin: 0;
+    line-height: 1.1;
+}
+.cr-tagline { margin: 0.35rem auto 0; max-width: 30em; font-size: 0.92rem; color: var(--cr-muted); }
+.cr-date {
+    margin: 0.35rem 0 0;
+    font-family: var(--cr-serif);
+    font-size: 1.05rem;
+    color: var(--cr-gold);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ---------- River progress ---------- */
+.cr-river { margin: 1rem 0 0.75rem; }
+.cr-water {
+    --progress: 0;                       /* 0 to 1, set by crillion.js from the score */
+    position: relative;
+    height: 40px;
+    border-radius: 20px;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5 Q10 1 20 5 T40 5' fill='none' stroke='%23ffffff' stroke-opacity='.35' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x 0 60% / 40px 10px,
+        linear-gradient(180deg, var(--cr-river-light), var(--cr-river));
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+.cr-shell {
+    position: absolute;
+    top: 6px;
+    /* Slides from the left edge (Weld) to the right edge (Head of the Charles). */
+    left: calc(6px + var(--progress) * (100% - 72px - 12px));
+    width: 72px;
+    height: 28px;
+    transition: left 1.2s ease-in-out;
+    animation: cr-bob 2.6s ease-in-out infinite;
+}
+@keyframes cr-bob { 50% { transform: translateY(1.5px); } }
+.cr-river-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3rem;
+    font-family: var(--cr-serif);
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--cr-muted);
+}
+.cr-progress-row { display: flex; align-items: center; justify-content: space-between; margin-top: 0.4rem; }
+.cr-dots { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.cr-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--cr-line);
+    background: var(--cr-card);
+}
+.cr-dot.current { border-color: var(--cr-crimson); }
+.cr-dot.tier-tourist      { background: var(--tier-tourist);      border-color: #cfc7b8; }
+.cr-dot.tier-first_year   { background: var(--tier-first_year);   border-color: var(--tier-first_year); }
+.cr-dot.tier-concentrator { background: var(--tier-concentrator); border-color: var(--tier-concentrator); }
+.cr-dot.tier-thesis       { background: var(--tier-thesis);       border-color: var(--tier-thesis); }
+.cr-dot.tier-crillion     { background: var(--tier-crillion);     border-color: var(--cr-gold); }
+.cr-dot.tier-miss         { background: var(--tier-miss);         border-color: var(--tier-miss); }
+.cr-score { margin: 0; font-family: var(--cr-serif); font-size: 1.4rem; font-weight: 700; color: var(--cr-crimson); }
+.cr-score small { font-size: 0.95rem; color: var(--cr-muted); font-weight: 500; }
+
+/* ---------- Cards (one screen at a time) ---------- */
+.cr-card {
+    background: var(--cr-card);
+    border: 1px solid var(--cr-line);
+    border-top: 4px solid var(--cr-crimson);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 6px 18px rgba(60, 30, 20, 0.07);
+}
+.cr-card[hidden] { display: none; }
+.cr-card h2 { font-family: var(--cr-serif); font-weight: 600; margin: 0 0 0.75rem; font-size: 1.5rem; }
+.cr-rules { padding-left: 1.2rem; margin: 0 0 1rem; line-height: 1.5; }
+
+.cr-tiers { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; font-size: 0.95rem; }
+.cr-tiers td { padding: 0.35rem 0.4rem; border-bottom: 1px solid var(--cr-line); }
+.cr-tiers td:first-child { width: 2rem; text-align: center; }
+.cr-tiers td:last-child { text-align: right; font-weight: 700; color: var(--cr-crimson); }
+
+.cr-btn {
+    display: block;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: none;
+    border-radius: 10px;
+    background: var(--cr-crimson);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.cr-btn:hover { background: var(--cr-crimson-dark); }
+.cr-btn:focus-visible { outline: 3px solid var(--cr-gold); outline-offset: 2px; }
+
+/* ---------- Prompt screen ---------- */
+.cr-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--cr-muted); }
+.cr-chip {
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--cr-gold);
+    color: var(--cr-gold);
+}
+.cr-chip.hard { border-color: var(--cr-crimson); color: var(--cr-crimson); }
+.cr-prompt { font-size: clamp(1.45rem, 6.5vw, 1.9rem) !important; line-height: 1.25; margin: 0.6rem 0 1rem !important; min-height: 2.5em; }
+
+/* Timer: a crimson bar that shrinks, turning deeper crimson and pulsing for the last 5 seconds. */
+.cr-timer { height: 10px; border-radius: 5px; background: var(--cr-line); overflow: hidden; }
+.cr-timer-bar { height: 100%; width: 100%; background: var(--cr-crimson); border-radius: 5px; }
+.cr-timer.urgent .cr-timer-bar { background: var(--cr-crimson-deep); animation: cr-pulse 0.5s ease-in-out infinite alternate; }
+@keyframes cr-pulse { to { opacity: 0.6; } }
+.cr-seconds { text-align: right; margin: 0.25rem 0 0.75rem; font-size: 0.85rem; color: var(--cr-muted); font-variant-numeric: tabular-nums; }
+.cr-timer.urgent + .cr-seconds { color: var(--cr-crimson-deep); font-weight: 700; }
+
+.cr-form { display: flex; gap: 0.5rem; }
+.cr-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.8rem 0.9rem;
+    font-size: 1.1rem;             /* >= 16px: no zoom-on-focus on iPhone */
+    border: 2px solid var(--cr-line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--cr-ink);
+}
+.cr-input:focus { outline: none; border-color: var(--cr-crimson); }
+.cr-form .cr-btn { width: auto; padding: 0.8rem 1.1rem; }
+.cr-input.shake { animation: cr-shake 0.35s; }
+@keyframes cr-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* ---------- Feedback between prompts ---------- */
+.cr-between { text-align: center; }
+.cr-feedback-emoji { font-size: 2.6rem; margin: 0; line-height: 1.2; }
+.cr-between h2 { margin-bottom: 0.25rem; }
+.cr-feedback-detail { margin: 0 0 1.1rem; color: var(--cr-muted); }
+.cr-between.tier-crillion h2 { color: var(--cr-gold); }
+.cr-between.tier-thesis h2 { color: var(--cr-crimson); }
+.cr-between.tier-miss h2 { color: var(--cr-muted); }
+
+/* ---------- Results ---------- */
+.cr-final { text-align: center; margin: 0; font-family: var(--cr-serif); font-size: 3rem; font-weight: 700; color: var(--cr-crimson); line-height: 1; }
+.cr-final small { font-size: 1.3rem; color: var(--cr-muted); font-weight: 500; }
+.cr-final-line { text-align: center; color: var(--cr-muted); margin: 0.4rem 0 1rem; }
+.cr-result-list { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+.cr-result { padding: 0.7rem 0 0.7rem 0.7rem; border-bottom: 1px solid var(--cr-line); border-left: 4px solid var(--tier-miss); }
+.cr-result.tier-tourist      { border-left-color: #cfc7b8; }
+.cr-result.tier-first_year   { border-left-color: var(--tier-first_year); }
+.cr-result.tier-concentrator { border-left-color: var(--tier-concentrator); }
+.cr-result.tier-thesis       { border-left-color: var(--tier-thesis); }
+.cr-result.tier-crillion     { border-left-color: var(--tier-crillion); }
+.cr-result-head { display: flex; gap: 0.5rem; align-items: baseline; }
+.cr-result-prompt { flex: 1; font-family: var(--cr-serif); font-size: 1.08rem; font-weight: 600; }
+.cr-result-points { font-weight: 700; color: var(--cr-crimson); white-space: nowrap; }
+.cr-result-answer { margin: 0.2rem 0 0; font-size: 0.93rem; }
+.cr-result-top { margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--cr-muted); }
+.cr-share-text { width: 100%; margin-top: 0.75rem; font-family: inherit; }
+.cr-note { text-align: center; font-size: 0.85rem; color: var(--cr-muted); margin: 0.9rem 0 0; }
+
+/* ---------- Toast message ---------- */
+.cr-message {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    background: var(--cr-ink);
+    color: #fff;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    max-width: 90vw;
+    text-align: center;
+}
+.cr-message.show { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .cr-shell { animation: none; transition: none; }
+    .cr-timer.urgent .cr-timer-bar { animation: none; }
+}

@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+
+{% block title %}Crillion{% endblock %}
+
+{% block main %}
+{# Serif headings: EB Garamond from Google Fonts. Body text uses the system's sans-serif. #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='crillion/crillion.css') }}">
+
+{#
+  No prompts or answers in this page: crillion.js fetches each prompt from
+  /crillion/next only when its 25-second clock starts. Settings come from
+  crillion.py through the data-* attributes.
+#}
+<div class="crillion" id="crillion"
+     data-max-score="{{ max_score }}" data-count="{{ prompts_per_day }}" data-time-limit="{{ time_limit }}">
+
+    <div class="cr-bricks" aria-hidden="true"></div>
+
+    <header class="cr-header">
+        <h1>Crillion</h1>
+        <p class="cr-tagline">Seven Harvard prompts. {{ time_limit }} seconds each. The rarer your answer, the farther you row.</p>
+        <p class="cr-date" id="cr-date"></p>
+    </header>
+
+    {# Progress: a rowing shell travels down the Charles as your score grows. #}
+    <section class="cr-river" aria-label="Your progress down the Charles">
+        <div class="cr-water" id="cr-water">
+            <svg class="cr-shell" viewBox="0 0 72 28" aria-hidden="true">
+                {# Oars (drawn first, so they sit under the hull) #}
+                <g class="cr-oars" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round">
+                    <line x1="22" y1="14" x2="16" y2="2"/><line x1="22" y1="14" x2="16" y2="26"/>
+                    <line x1="31" y1="14" x2="25" y2="2"/><line x1="31" y1="14" x2="25" y2="26"/>
+                    <line x1="40" y1="14" x2="34" y2="2"/><line x1="40" y1="14" x2="34" y2="26"/>
+                    <line x1="49" y1="14" x2="43" y2="2"/><line x1="49" y1="14" x2="43" y2="26"/>
+                </g>
+                {# Hull: a long, thin crimson shell #}
+                <path d="M3 14 Q36 8 70 14 Q36 20 3 14Z" fill="#a51c30" stroke="#5c0f1b" stroke-width="1"/>
+                {# Rowers #}
+                <g fill="#b8963e"><circle cx="22" cy="14" r="2.3"/><circle cx="31" cy="14" r="2.3"/>
+                   <circle cx="40" cy="14" r="2.3"/><circle cx="49" cy="14" r="2.3"/></g>
+                <circle cx="58" cy="14" r="1.8" fill="#2b2b2b"/>{# coxswain #}
+            </svg>
+        </div>
+        <div class="cr-river-labels"><span>Weld Boathouse</span><span>Head of the Charles</span></div>
+        <div class="cr-progress-row">
+            <ol class="cr-dots" id="cr-dots" aria-label="Prompts">
+                {% for i in range(prompts_per_day) %}<li class="cr-dot"></li>{% endfor %}
+            </ol>
+            <p class="cr-score"><span id="cr-total">0</span><small> / {{ max_score }}</small></p>
+        </div>
+    </section>
+
+    {# ---------- Screen 1: how to play ---------- #}
+    <section class="cr-card" id="cr-start" hidden>
+        <h2>How to play</h2>
+        <ul class="cr-rules">
+            <li>Answer {{ prompts_per_day }} Harvard prompts, one at a time. You get one answer per prompt.</li>
+            <li>Each prompt gives you {{ time_limit }} seconds. Type an answer and press Enter.</li>
+            <li>Only answers on our list count, and rarer answers are worth more.</li>
+        </ul>
+        <table class="cr-tiers">
+            {% for t in tiers %}
+            <tr class="tier-{{ t.key }}"><td>{{ t.emoji }}</td><td>{{ t.name }}</td><td>{{ t.points }}</td></tr>
+            {% endfor %}
+            <tr class="tier-miss"><td>{{ miss_emoji }}</td><td>Not on our list / out of time</td><td>0</td></tr>
+        </table>
+        <button type="button" class="cr-btn" id="cr-start-btn">Start rowing</button>
+    </section>
+
+    {# ---------- Screen 2: a prompt is running ---------- #}
+    <section class="cr-card" id="cr-play" hidden>
+        <div class="cr-meta">
+            <span id="cr-count"></span>
+            <span class="cr-chip" id="cr-difficulty"></span>
+        </div>
+        <h2 class="cr-prompt" id="cr-prompt"></h2>
+        <div class="cr-timer" id="cr-timer" aria-hidden="true">
+            <div class="cr-timer-bar" id="cr-timer-bar"></div>
+        </div>
+        <p class="cr-seconds"><span id="cr-seconds"></span>s</p>
+        <form class="cr-form" id="cr-form" autocomplete="off">
+            {# font-size of at least 16px stops iPhones zooming in when the input is focused #}
+            <input class="cr-input" id="cr-input" type="text" maxlength="80" autocomplete="off"
+                   autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer"
+                   placeholder="Your answer">
+            <button type="submit" class="cr-btn">Enter</button>
+        </form>
+    </section>
+
+    {# ---------- Screen 3: how the last answer scored ---------- #}
+    <section class="cr-card cr-between" id="cr-between" hidden>
+        <p class="cr-feedback-emoji" id="cr-feedback-emoji"></p>
+        <h2 id="cr-feedback-title"></h2>
+        <p class="cr-feedback-detail" id="cr-feedback-detail"></p>
+        <button type="button" class="cr-btn" id="cr-next-btn">Next prompt</button>
+    </section>
+
+    {# ---------- Screen 4: results ---------- #}
+    <section class="cr-card" id="cr-results" hidden>
+        <h2>Today's row</h2>
+        <p class="cr-final"><span id="cr-final-total"></span><small> / {{ max_score }}</small></p>
+        <p class="cr-final-line" id="cr-final-line"></p>
+        <ol class="cr-result-list" id="cr-result-list"></ol>
+        <button type="button" class="cr-btn" id="cr-share">Share</button>
+        <textarea class="cr-share-text" id="cr-share-text" rows="3" readonly hidden></textarea>
+        <p class="cr-note">New prompts every midnight, Eastern time.</p>
+    </section>
+
+    <div class="cr-message" id="cr-message" role="status" aria-live="polite"></div>
+</div>
+
+<script src="{{ url_for('static', filename='crillion/crillion.js') }}"></script>
+{% endblock %}
