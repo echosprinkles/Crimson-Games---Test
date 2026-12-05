@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block title %}Crimnections{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='crimnections/crimnections.css') }}">
+{% endblock %}
+
+{% block main %}
+{#
+  No puzzle data in this page on purpose: crimnections.js asks /crimnections/state,
+  and the groups only arrive once they're found (or the game is over).
+#}
+<div class="cx" id="cx">
+    <header class="cx-head">
+        <img class="cx-crest" src="{{ url_for('static', filename='crests/crimnectionslogo.png') }}" alt="">
+        <div class="cx-head-text">
+            <p class="cx-kicker"><span id="cx-number">Daily puzzle</span><span id="cx-title"></span></p>
+            <h1>Crimnections</h1>
+            <p class="cx-sub">Find four groups of four Harvard things.</p>
+        </div>
+        <div class="cx-head-btns">
+            <button type="button" class="cx-round-btn" id="cx-help-btn" aria-label="How to play">?</button>
+        </div>
+    </header>
+
+    {# The four difficulty levels. Their colors match the groups and the share grid. #}
+    <ol class="cx-levels" aria-label="Difficulty levels, easiest first">
+        {% for l in levels %}
+        <li class="lvl-{{ l.level }}" title="{{ l.blurb }}">
+            <span class="cx-swatch" aria-hidden="true"></span>
+            <span><strong>{{ l.name }}</strong><small>{{ l.blurb }}</small></span>
+        </li>
+        {% endfor %}
+    </ol>
+
+    <div class="cx-stage">
+        <div class="cx-toast" id="cx-toast" role="status" aria-live="polite"></div>
+        <div class="cx-solved" id="cx-solved" aria-live="polite"></div>
+        <div class="cx-grid" id="cx-grid" role="group" aria-label="Words to sort"></div>
+        <p class="cx-loading" id="cx-loading">Unlocking Widener…</p>
+    </div>
+
+    <div class="cx-mistakes" id="cx-mistakes">
+        <span>Mistakes left</span>
+        <span class="cx-dots" id="cx-dots" aria-label="{{ max_mistakes }} mistakes left">
+            {% for i in range(max_mistakes) %}<i></i>{% endfor %}
+        </span>
+    </div>
+
+    <div class="cx-controls" id="cx-controls">
+        <button type="button" class="cx-btn" id="cx-shuffle">Shuffle</button>
+        <button type="button" class="cx-btn" id="cx-deselect" disabled>Deselect all</button>
+        <button type="button" class="cx-btn cx-btn-primary" id="cx-submit" disabled>Submit</button>
+    </div>
+
+    <div class="cx-controls" id="cx-after" hidden>
+        <button type="button" class="cx-btn cx-btn-primary" id="cx-show-results">See results &amp; share</button>
+    </div>
+</div>
+
+{# Outside the .cx card: the card's backdrop-filter would trap fixed-position children. #}
+<div class="cx-confetti" id="cx-confetti" aria-hidden="true"></div>
+
+<dialog class="cx-dialog" id="cx-help" aria-labelledby="cx-help-title">
+    <form method="dialog"><button class="cx-close" aria-label="Close">&times;</button></form>
+    <p class="cx-kicker">How to play</p>
+    <h2 id="cx-help-title">Find the four groups</h2>
+    <ul class="cx-rules">
+        <li>The board has <strong>16 Harvard words</strong> hiding <strong>four groups of four</strong>.</li>
+        <li>Pick four words that share something, then press <strong>Submit</strong>.</li>
+        <li>You can make <strong>{{ max_mistakes }} mistakes</strong>. Three right out of four? We'll tell you you're one away.</li>
+        <li>Watch for red herrings: a word can look like it fits more than one group.</li>
+    </ul>
+    <p class="cx-kicker">Four difficulty levels</p>
+    <ol class="cx-levels cx-levels-stack">
+        {% for l in levels %}
+        <li class="lvl-{{ l.level }}"><span class="cx-swatch" aria-hidden="true"></span>
+            <span><strong>{{ l.name }}</strong><small>{{ l.blurb }}</small></span></li>
+        {% endfor %}
+    </ol>
+    <p class="cx-fine">A new puzzle every midnight, Eastern time.
+        {% if not g.user %}<a href="/login?next={{ request.path|urlencode }}">Log in</a> to put your score on the leaderboard.{% endif %}</p>
+    <form method="dialog"><button class="cx-btn cx-btn-primary cx-wide">Let's play</button></form>
+</dialog>
+
+<dialog class="cx-dialog cx-results" id="cx-results" aria-labelledby="cx-res-title">
+    <form method="dialog"><button class="cx-close" aria-label="Close">&times;</button></form>
+    <p class="cx-kicker" id="cx-res-kicker"></p>
+    <h2 id="cx-res-title"></h2>
+    <p class="cx-res-text" id="cx-res-text"></p>
+    <p class="cx-res-score"><strong id="cx-res-points"></strong><span>/ <span id="cx-res-max"></span> points</span></p>
+    <div class="cx-res-grid" id="cx-res-grid" aria-label="Your guesses, by color"></div>
+    <button type="button" class="cx-btn cx-btn-primary cx-wide" id="cx-share">Share results</button>
+    {# Fallback when the clipboard isn't available: the text, ready to copy by hand. #}
+    <textarea class="cx-share-text" id="cx-share-text" readonly rows="8" hidden></textarea>
+    <p class="cx-next">Next puzzle in <strong id="cx-countdown">--:--:--</strong></p>
+    <p class="cx-fine">
+        {% if g.user %}<a href="/leaderboard">See the leaderboard &rarr;</a>
+        {% else %}<a href="/login?next={{ request.path|urlencode }}">Log in</a> so tomorrow's score counts on the leaderboard.{% endif %}
+    </p>
+</dialog>
+
+<script src="{{ url_for('static', filename='crimnections/crimnections.js') }}"></script>
+{% endblock %}

@@ -6,7 +6,8 @@ import sqlite3
 from flask import current_app
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-SCHEMA_FILES = ["schema_users.sql", "schema_yardle.sql", "schema_fakenews.sql"]
+SCHEMA_FILES = ["schema_users.sql", "schema_yardle.sql", "schema_fakenews.sql",
+                "schema_crimnections.sql"]
 
 
 def get_db():

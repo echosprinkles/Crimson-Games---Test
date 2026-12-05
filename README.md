@@ -48,3 +48,21 @@ flask run                              # then open http://127.0.0.1:5020/fakenew
 - `data/fakenews_fakes.json`: the made-up headlines, grouped by section (no real people named). Add more any time; they load at startup.
 - `fakenews.py`: Blueprint (`/fakenews/`, `/fakenews/state`, `/fakenews/new`, `/fakenews/answer`). Which side is real stays
   on the server until the round is answered. A logged-in player's first game each day goes on the leaderboard (score 0-5).
+
+## Crimnections (four groups of four)
+
+```bash
+flask run                              # then open http://127.0.0.1:5020/crimnections/
+```
+
+- A new puzzle every midnight (Eastern): 16 Harvard words that split into four groups of four. Four mistakes allowed;
+  three right out of four gets a "One away…" hint. A repeated guess doesn't cost a mistake.
+- Each group has a difficulty level: Freshman (most obvious), Sophomore, Junior, Senior (sneakiest), each with its own color.
+- `schema_crimnections.sql`: the tables **and every puzzle**. It runs at startup, so edits take effect on restart.
+  To add a puzzle, copy a block, give it the next id, and keep all 16 words different (the tests check this).
+  Puzzles are used in id order from `START_DATE` in `crimnections.py`, then start over.
+- `crimnections.py`: Blueprint (`/crimnections/`, `/crimnections/state`, `/crimnections/guess`). The groups stay on the
+  server until found; everything is revealed when the game ends.
+- Sharing: the results pop-up builds an emoji grid (🟨🟩🟦🟥, one row per guess). On phones it opens the share sheet;
+  elsewhere it copies to the clipboard.
+- Leaderboard: 1 point per group found, plus 1 per mistake left when you solve it (max 8). Logged-in players only, once a day.

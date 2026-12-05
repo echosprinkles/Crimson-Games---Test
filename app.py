@@ -6,6 +6,7 @@ import crimson_scraper
 import fakenews
 from auth import auth_bp
 from crillion import crillion_bp
+from crimnections import crimnections_bp
 from db import init_db
 from leaderboard import leaderboard_bp
 from yardle import yardle_bp
@@ -21,6 +22,7 @@ app.register_blueprint(auth_bp)            # /login, /register, /logout
 app.register_blueprint(leaderboard_bp)     # /leaderboard
 app.register_blueprint(yardle_bp)          # /yardle/
 app.register_blueprint(crillion_bp)        # /crillion/  (run `python seed_crillion.py` once first)
+app.register_blueprint(crimnections_bp)    # /crimnections/  (puzzles: schema_crimnections.sql)
 app.register_blueprint(fakenews.fakenews_bp)  # /fakenews/
 
 init_db(app)                               # create any missing tables
@@ -45,7 +47,7 @@ HOUSES = ["pforzheimer", "harvard", "lowell", "crillionlogo", "quincy",
 GAMES = [
     {"name": "Yardle", "url": "/yardle/", "crest": "yardlelogo.png",
      "desc": "Guess the 5-letter Harvard word with 6 chances."},
-    {"name": "Crimnections", "url": "/crimnections", "crest": "crimnectionslogo.png",
+    {"name": "Crimnections", "url": "/crimnections/", "crest": "crimnectionslogo.png",
      "desc": "Group Harvard words that share a common thread."},
     {"name": "Fake News Crimson", "url": "/fakenews/", "crest": "fakenewslogo.png",
      "desc": "Tell the real headlines from the fake ones."},

@@ -22,10 +22,11 @@ TOP_N = 10
 SCORING = {
     # Yardle: win in 1 guess = 6 points ... win in 6 guesses = 1 point, loss = 0.
     "yardle": "CASE WHEN result = 'win' THEN 7 - num_guesses ELSE 0 END",
-    # Placeholders until these games exist: 1 point per win. Owners, change these!
-    "crimnections": "CASE WHEN result = 'win' THEN 1 ELSE 0 END",
+    # Crimnections: 1 point per group found, +1 per mistake left on a win (0-8).
+    "crimnections": "COALESCE(score, 0)",
     # Fake News Crimson: 1 point per headline spotted (0-5), first game each day.
     "fakenews": "COALESCE(score, 0)",
+    # Placeholder: 1 point per win. Owner, change this!
     "crillion": "CASE WHEN result = 'win' THEN 1 ELSE 0 END",
 }
 
@@ -34,7 +35,7 @@ BOARDS = [
     {"key": "yardle", "name": "Yardle", "crest": "yardlelogo.png", "tint": "#e8f1e4",
      "rule": "6 points for a 1-guess win, down to 1 for six guesses"},
     {"key": "crimnections", "name": "Crimnections", "crest": "crimnectionslogo.png", "tint": "#ece8fb",
-     "rule": "1 point per win"},
+     "rule": "1 point per group found, plus 1 per mistake left when you solve it"},
     {"key": "fakenews", "name": "Fake News Crimson", "crest": "fakenewslogo.png", "tint": "#fbe9e6",
      "rule": "1 point per real headline spotted (first game each day)"},
     {"key": "crillion", "name": "Crillion", "crest": "crillionlogo.png", "tint": "#fbf2d9",
